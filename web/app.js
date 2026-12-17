@@ -439,15 +439,29 @@ function displayLineup(title, lineup, quotas) {
   }
   block.append(metrics([["Mean performance", fmt(lineup.meanScore)], ["Mean bowling ACWR", fmt(lineup.meanRatio)],
     ["Known bowler ratios", lineup.known + "/" + lineup.bowlers], ["Red flags", lineup.red]]));
-  const players = el("ol", undefined, "xi-players");
-  lineup.players.forEach(p => {
+  const players = el("ol", undefined, "xi-players field-lineup");
+  players.setAttribute("aria-label", "Selected players");
+  for (const p of lineup.players) {
     const item = el("li");
-    const label = el("div");
-    label.append(playerName(p), el("small", p.roles.join(" / ") || "Squad player"));
-    item.append(label, pill(p.workload.band));
+    const role = p.keeper ? "Keeper" : p.opener ? "Opener" : p.death ? "Death overs"
+      : p.finisher ? "Finisher" : p.bowler ? "Bowling option" : p.roles[0] || "Squad player";
+    const dot = el("span", undefined, "load-dot");
+    dot.dataset.band = p.workload.band;
+    dot.setAttribute("role", "img");
+    dot.setAttribute("aria-label", p.workload.band);
+    dot.title = p.workload.band;
+    item.append(playerAvatar(p), el("strong", displayPlayerName(p)), el("small", role), dot);
     players.append(item);
-  });
-  block.append(players);
+  }
+  const key = el("p", undefined, "field-key");
+  for (const label of ["Red", "Amber", "Green", "Low observed load", "Unknown"]) {
+    const legend = el("span");
+    const dot = el("i", undefined, "load-dot");
+    dot.dataset.band = label;
+    legend.append(dot, label);
+    key.append(legend);
+  }
+  block.append(players, key);
   const swaps = Object.entries(lineup.swaps).filter(([, list]) => list.length);
   if (swaps.length) {
     const detail = el("details");
@@ -489,6 +503,7 @@ async function calculate(event) {
     download.addEventListener("click", () => save(lineup));
     const { workloadAware, performanceOnly } = lineup;
     output.replaceChildren(el("h2", "Recommended XI"), el("p", "Selection date " + lineup.date, "meta"));
+    let substitutions;
     if (!workloadAware.infeasible && !performanceOnly.infeasible) {
       const scoreChange = workloadAware.meanScore - performanceOnly.meanScore;
       const difference = (a, b) => a.players.filter(p => !b.players.some(other => other.id === p.id));
@@ -501,6 +516,8 @@ async function calculate(event) {
           " performance points · " + (performanceOnly.red - workloadAware.red) + " fewer red flags";
       output.append(el("p", outcome, "selection-outcome"));
       if (!samePlayers) {
+        substitutions = el("details", undefined, "baseline");
+        substitutions.append(el("summary", added.length === 1 ? "See the player swap" : "See the " + added.length + " player swaps"));
         const changes = el("div", undefined, "changes");
         for (const [title, players] of [["In with workload rules", added], ["Out with workload rules", removed]]) {
           const column = el("div");
@@ -508,13 +525,15 @@ async function calculate(event) {
           for (const player of players) column.append(playerName(player));
           changes.append(column);
         }
-        output.append(changes);
+        substitutions.append(changes);
       }
     }
     const baseline = el("details", undefined, "baseline");
     baseline.append(el("summary", "Compare performance-only XI"),
       displayLineup("Performance-only XI", performanceOnly, quotas));
-    output.append(displayLineup("Workload-aware XI", workloadAware, quotas), baseline, download);
+    output.append(displayLineup("Workload-aware XI", workloadAware, quotas));
+    if (substitutions) output.append(substitutions);
+    output.append(baseline, download);
     output.focus({preventScroll:true});
     output.scrollIntoView({block:"start"});
   } catch (error) { if (request === lineupRequest) output.replaceChildren(el("p", error.message, "error")); }
@@ -634,6 +653,8 @@ async function chooseSquad(id) {
   const preset = config.squads.find(team => team.id === id);
   const date = preset?.date ?? config.date;
   $("squad-select").value = preset?.id ?? "example";
+  updateSquadTiles();
+  $("team-faces").replaceChildren();
   $("squad-description").textContent = preset
     ? `IPL ${preset.season} archive · squad observed through the season`
     : "22-player cross-team roster from the guided walkthrough";
@@ -653,6 +674,11 @@ function dateChanged() {
   if (rosterState.rows.length) loadRoster(rosterCSV(rosterState.rows));
   else invalidateLineup();
 }
+function updateSquadTiles() {
+  for (const button of $("squad-tiles").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.team === $("squad-select").value));
+  }
+}
 function setupSquads() {
   for (const name of Object.keys(filters)) {
     const button = el("button", name);
@@ -662,6 +688,15 @@ function setupSquads() {
   }
   for (const team of config.squads) {
     $("squad-select").add(new Option(team.name, team.id));
+    const tile = el("button", undefined, "team-tile");
+    tile.type = "button";
+    tile.dataset.team = team.id;
+    tile.setAttribute("aria-label", "Select " + team.name);
+    const mark = el("span", team.id, "team-mark");
+    mark.dataset.team = team.id;
+    tile.append(mark, el("span", team.name));
+    tile.addEventListener("click", () => chooseSquad(team.id));
+    $("squad-tiles").append(tile);
     const button = el("button", team.name, "team-option");
     button.type = "button";
     button.addEventListener("click", () => {
@@ -739,6 +774,7 @@ $("upload").addEventListener("change", async (event) => {
         select.add(custom);
       }
       select.value = "custom";
+      updateSquadTiles();
       $("squad-description").textContent = "Imported roster";
     }
   }

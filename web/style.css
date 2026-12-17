@@ -398,3 +398,44 @@ input[type="search"] { font-size: .89rem; }
 .sim-event.boundary { color:#125848; background:#e0f4ea; }
 @media(max-width:1020px) { .sim-layout { grid-template-columns:1fr; } }
 @media(max-width:720px) { .sidebar nav { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+
+/* Squad cards and playing field */
+.squad-toolbar > .team-tiles { flex:1 1 100%; }
+.team-tiles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+.team-tiles .team-tile { display:flex; align-items:center; gap:7px; min-width:0; padding:7px; text-align:left; font-size:.72rem; line-height:1.15; background:#f8fbfb; }
+.team-tile[aria-pressed="true"] { outline:2px solid #07666a; outline-offset:-2px; background:#e9f5f4; }
+.team-mark { width:38px; height:35px; flex:0 0 38px; display:inline-grid; place-items:center; border-radius:8px; background:var(--kit,#16474d); color:#fff; font-size:.67rem; font-weight:800; }
+.team-mark[data-team="MI"] { --kit:#17448d; }
+.team-mark[data-team="GT"] { --kit:#2f416b; }
+.team-mark[data-team="CSK"] { --kit:#805700; }
+.team-mark[data-team="RCB"], .team-mark[data-team="PBKS"] { --kit:#9d2943; }
+.team-mark[data-team="DC"] { --kit:#274f9a; }
+.team-mark[data-team="KKR"] { --kit:#563589; }
+.team-mark[data-team="LSG"] { --kit:#1a6488; }
+.team-mark[data-team="RR"] { --kit:#923a6a; }
+.team-mark[data-team="SRH"] { --kit:#a84a22; }
+.xi-players.field-lineup { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:11px; margin:12px 0 5px; border-radius:14px; background:repeating-linear-gradient(0deg,#175a49 0 48px,#1c6652 48px 96px); }
+.xi-players.field-lineup li { display:grid; justify-items:center; align-content:start; gap:2px; position:relative; min-width:0; padding:7px 3px; background:#f6fffc; border:1px solid #9bccbb; border-radius:9px; text-align:center; font-size:.71rem; line-height:1.22; }
+.field-lineup strong { overflow-wrap:anywhere; }
+.field-lineup small { font-size:.63rem; }
+.field-lineup li > .load-dot { position:absolute; right:5px; top:6px; }
+.load-dot { display:inline-block; width:8px; height:8px; border-radius:100%; background:#687c8a; flex:0 0 auto; }
+.load-dot[data-band="Green"] { background:#16875a; }
+.load-dot[data-band="Amber"] { background:#a86800; }
+.load-dot[data-band="Red"] { background:#bc3050; }
+.load-dot[data-band="Low observed load"] { background:#386eab; }
+.field-key { display:flex; flex-wrap:wrap; gap:5px 11px; font-size:.67rem; color:var(--muted); }
+.field-key span { display:flex; gap:4px; align-items:center; }
+.sim-matchup { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.sim-matchup > label { display:grid; min-width:0; padding:6px; border:1px solid #d1e1e0; border-radius:10px; background:#f4fafa; }
+.sim-matchup > label select { padding-inline:5px; text-overflow:ellipsis; }
+.sim-matchup .team-mark { margin-bottom:4px; }
+#sim-comparison { padding:12px; border-radius:12px; background:#eef8f5; }
+#sim-comparison h3 { margin:0 0 3px; }
+.score-comparison-row { display:grid; grid-template-columns:minmax(110px,1fr) minmax(55px,1fr) auto; gap:7px; align-items:center; font-size:.8rem; margin-top:8px; }
+.score-comparison-track { height:10px; background:#d8e5e2; border-radius:6px; overflow:hidden; }
+.score-comparison-track > div { height:100%; background:#0d7265; border-radius:6px; }
+.score-comparison-track > .baseline-bar { background:#647a91; }
+@media(max-width:880px) { .team-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:460px) { .team-tiles .team-tile { flex-direction:column; text-align:center; } .team-tiles .team-mark { flex-basis:auto; } .score-comparison-row { font-size:.72rem; grid-template-columns:minmax(90px,1fr) minmax(20px,1fr) auto; } }
+.sim-showcase-badge { position:absolute; right:10px; top:10px; border-radius:8px; padding:5px 8px; background:#13253bea; color:#eafaef; font-size:.70rem; font-weight:700; }

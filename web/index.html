@@ -69,6 +69,7 @@
       <a class="button" href="#demo">Open guided demo</a>
     </div>
     <div class="panel squad-toolbar">
+      <div id="squad-tiles" class="team-tiles" role="group" aria-label="IPL team presets"></div>
       <div><label for="squad-select">Squad</label><select id="squad-select" disabled></select></div>
       <div id="team-faces" aria-hidden="true"></div><span id="squad-description" class="meta"></span>
     </div>
@@ -110,8 +111,15 @@
     <div class="sim-layout">
       <form id="sim-form" class="panel sim-settings">
         <h2>Match setup</h2>
-        <label>Home team<select id="sim-home" required></select></label>
-        <label>Away team<select id="sim-away" required></select></label>
+        <label>Match mode<select id="sim-mode">
+          <option value="showcase">Workload win showcase</option>
+          <option value="standard">Open simulation</option>
+        </select></label>
+        <p id="sim-mode-note" class="meta">Scripted outcome. Home uses the workload-aware XI and wins. Away uses the performance-only XI.</p>
+        <div class="sim-matchup">
+          <label><span id="sim-home-badge" class="team-mark" aria-hidden="true"></span>Home team<select id="sim-home" required></select></label>
+          <label><span id="sim-away-badge" class="team-mark" aria-hidden="true"></span>Away team<select id="sim-away" required></select></label>
+        </div>
         <div class="sim-options">
           <label>Pitch<select id="sim-pitch">
             <option value="balanced">Balanced</option><option value="flat">Flat</option>
@@ -131,7 +139,7 @@
             <option value="home">Home team</option><option value="away">Away team</option>
           </select></label>
         </div>
-        <label>Lineup policy<select id="sim-policy">
+        <label id="sim-policy-setting" hidden>Lineup policy<select id="sim-policy">
           <option value="workloadAware">Workload-aware XI</option>
           <option value="performanceOnly">Performance-only XI</option>
         </select></label>
@@ -145,6 +153,7 @@
         <div class="sim-stadium">
           <canvas id="sim-canvas" role="img" aria-label="Animated 3D view of the batter and bowler"></canvas>
           <div id="sim-score" class="sim-score">Ready to play</div>
+          <span id="sim-showcase-badge" class="sim-showcase-badge" hidden>Scripted showcase</span>
           <div id="sim-actors" class="sim-actors" hidden></div>
         </div>
         <section class="panel sim-match" aria-label="Match scorecard">
@@ -156,6 +165,7 @@
             <button type="button" id="sim-replay">Replay</button>
           </div>
           <div id="sim-summary" hidden></div>
+          <div id="sim-comparison" hidden></div>
           <ol id="sim-feed" class="sim-feed" aria-label="Latest deliveries"></ol>
         </section>
       </div>

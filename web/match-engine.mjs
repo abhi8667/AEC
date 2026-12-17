@@ -68,9 +68,28 @@ export function simulateMatch(first, second, rules, random = Math.random) {
       const bowler = bowlers[over % bowlers.length];
       // At most one simulated wide can precede a legal ball.
       const wide = extras === 0 && random() < .035;
-      const outcome = wide ? "Wd" : weightedOutcome(deliveryWeights(batter, bowler, phase, rules, index === 1,
+      let outcome = wide ? "Wd" : weightedOutcome(deliveryWeights(batter, bowler, phase, rules, index === 1,
         (limit - runs) * 6 / (totalBalls - balls)), random);
-      if (wide) { runs++; extras = 1; }
+      const deliveryRuns = outcome === "Wd" ? 1 : outcome === "W" ? 0 : outcome;
+      if (rules.showcase === "second" && index === 0 && runs + deliveryRuns >= totalBalls * 6) {
+        outcome = 0;
+      }
+      if (rules.showcase && index === 1) {
+        const chasingWithWorkload = rules.showcase === "second";
+        if (chasingWithWorkload) {
+          const minimum = limit - runs - 6 * (totalBalls - balls - 1);
+          if (outcome !== "Wd" && deliveryRuns < minimum) outcome = 6;
+          if (wickets === 9 && outcome === "W") outcome = 0;
+        } else if (runs + deliveryRuns >= limit - 1) {
+          // Leave the chase at least one run short in this scripted scenario.
+          outcome = outcome === "W" ? "W" : 0;
+        }
+      }
+      if (rules.showcase === "first" && index === 0 && runs === 0 &&
+          (balls === totalBalls - 1 || (wickets === 9 && outcome === "W")) && outcome !== "Wd") {
+        outcome = 1;
+      }
+      if (outcome === "Wd") { runs++; extras = 1; }
       else {
         balls++;
         extras = 0;

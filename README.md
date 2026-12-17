@@ -8,6 +8,7 @@ Cricklytics is a T20 selection website with a plain HTML, CSS, and JavaScript fr
 - **Workload Monitor** compares the previous seven days of bowling attempts with the weekly average over the previous 28 days. The traffic-light bands and daily trend describe recorded match exposure. Unknown values indicate inadequate archive coverage or a sparse baseline.
 - **Playing XI Builder** compares a performance-only lineup with a workload-aware lineup under the same tactical quotas. It shows eligible swaps and exports the comparison as JSON.
 - **Guided demo** follows a bowler through the example roster. Change the bowler's seven-day attempts to see the overlapping 28-day baseline and workload flag recalculate, then compare both XIs for that scenario. The hypothetical counts stay in the demo.
+- **Match Simulator** has a scripted showcase and an open simulation. The showcase gives the home workload-aware XI a guaranteed win against the away performance-only XI, then compares their simulated run totals. Open simulation uses the selected policy for both sides and can return any result. Neither mode changes the measured evaluation or the builder's selection scores.
 
 The original presentation used a simulated prototype to illustrate this workflow. The website uses the bundled IPL and Syed Mushtaq Ali Trophy archives and keeps the measured evaluation in `data/evaluation.json`.
 
