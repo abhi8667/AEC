@@ -53,3 +53,21 @@ test("open simulation can still end in a tie", () => {
   const match = simulateMatch(team("Home"), team("Away"), { overs: 5, pitch: "balanced", weather: "clear" }, () => .99999);
   assert.equal(match.result, "Match tied");
 });
+
+test("one bowler delivers the entire over, including wides and the sixth legal ball", () => {
+  // This roll produces a wide immediately before each legal dot ball.
+  const { history } = simulateMatch(team("Home"), team("Away"),
+    { overs: 5, pitch: "balanced", weather: "clear" }, () => 0);
+  for (const innings of [0, 1]) {
+    const deliveries = history.filter(event => event.index === innings);
+    assert.equal(deliveries.length, 60);
+    for (let over = 1; over <= 5; over++) {
+      const spell = deliveries.filter(event => event.overNumber === over);
+      assert.equal(new Set(spell.map(event => event.bowler.id)).size, 1);
+      assert.deepEqual(spell.map(event => event.ballInOver), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]);
+      assert.equal(spell.filter(event => event.outcome !== "Wd").length, 6);
+      assert.equal(spell.at(-1).balls, over * 6);
+    }
+    assert.notEqual(deliveries[11].bowler.id, deliveries[12].bowler.id);
+  }
+});

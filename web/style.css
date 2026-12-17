@@ -383,6 +383,9 @@ input[type="search"] { font-size: .89rem; }
 .sim-score span { color:#d1e3ef; margin-top:3px; }
 .sim-actors { position:absolute; bottom:10px; left:10px; right:auto; max-width:calc(100% - 20px); display:flex; flex-wrap:wrap; gap:4px 7px; align-items:baseline; font-size:.79rem; font-weight:650; }
 .sim-actors small { color:#bad4e5; }
+.sim-actors .sim-delivery-marker { flex-basis:100%; font-weight:750; }
+.sim-explainer { padding-left:1.3em; }
+.sim-explainer li + li { margin-top:7px; }
 .sim-match p { margin:0 0 10px; }
 #sim-status { font-weight:700; }
 .sim-controls { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; }

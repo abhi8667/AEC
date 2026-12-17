@@ -108,6 +108,12 @@ function renderResult() {
   refreshControls();
 }
 
+function renderActors(ball) {
+  actors.hidden = false;
+  actors.replaceChildren(node("small", `Over ${ball.overNumber} · Ball ${ball.ballInOver}`, "sim-delivery-marker"),
+    node("span", "Bowler: " + ball.bowler.name), node("span", "Batter: " + ball.batter.name));
+}
+
 function renderDelivery(ball, record = true) {
   const scoreText = `${ball.batting.id}  ${ball.runs}/${ball.wickets}`;
   let detail = `${oversText(ball.balls)} / ${match.overs} overs`;
@@ -118,15 +124,14 @@ function renderDelivery(ball, record = true) {
       : ` · Target ${ball.target}`;
   }
   score.replaceChildren(node("strong", scoreText), node("span", detail));
-  actors.hidden = false;
-  actors.replaceChildren(node("span", ball.batter.name), node("small", "facing"), node("span", ball.bowler.name));
+  renderActors(ball);
   if (!record) return;
   const text = ball.outcome === "W" ? "Wicket" : ball.outcome === "Wd" ? "Wide"
     : ball.outcome === 0 ? "Dot ball" : ball.outcome === 1 ? "1 run" : ball.outcome + " runs";
   status.textContent = `${ball.batting.id} innings · ${text}`;
   const item = node("li", "");
   const tone = ball.outcome === "W" ? " wicket" : [4, 6].includes(ball.outcome) ? " boundary" : "";
-  item.append(node("span", ball.label, "sim-over"), node("span", `${ball.bowler.name} to ${ball.batter.name}`),
+  item.append(node("span", `O${ball.overNumber} · B${ball.ballInOver}`, "sim-over"), node("span", `${ball.bowler.name} to ${ball.batter.name}`),
     node("strong", text, "sim-event" + tone));
   feed.prepend(item);
   if (feed.children.length > 5) feed.lastElementChild.remove();
@@ -145,12 +150,13 @@ function settle(ball) {
 
 function advance() {
   if (cursor >= match.history.length) return;
+  const previous = match.history[cursor - 1];
   const ball = match.history[cursor++];
   activeBall = ball;
   if (reducedMotion.matches) { settle(ball); return; }
   refreshControls();
-  actors.hidden = false;
-  actors.replaceChildren(node("span", ball.batter.name), node("small", "facing"), node("span", ball.bowler.name));
+  if (previous && previous.index !== ball.index) renderDelivery({ ...ball, runs: 0, balls: 0, wickets: 0 }, false);
+  else renderActors(ball);
   const begin = performance.now();
   function animate(now) {
     const progress = Math.max(0, Math.min(1, (now - begin) / 940));

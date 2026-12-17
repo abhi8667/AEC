@@ -207,7 +207,12 @@
         <p class="meta" id="sim-conditions"></p>
         <button type="submit" class="primary" id="sim-start" disabled>Start match</button>
         <details><summary>How the simulation works</summary>
-          <p class="meta">Player phase statistics adjust the chances of runs and wickets. Pitch, weather and chase pressure also change those chances. Five players rotate through the overs. If an XI has fewer than five designated bowlers, other players in that XI fill the gaps. Outcomes are illustrative and use preset assumptions.</p>
+          <ol class="sim-explainer meta">
+            <li>The builder selects the home workload-aware XI and the away performance-only XI from the archived squads.</li>
+            <li>Five players rotate by over. A bowler stays on for six legal balls. A wide adds one run and repeats the ball number. The batter can change within the over after an odd number of runs or a wicket.</li>
+            <li>Each delivery samples an outcome from weighted chances. Batter strike rate, bowler economy, innings phase, pitch, weather and chase pressure change those weights.</li>
+            <li>An innings ends at its over limit, ten wickets or a successful chase. Scripted rules ensure a home win with a variable margin. Replay runs the same deliveries.</li>
+          </ol>
         </details>
       </form>
       <div class="sim-stage">

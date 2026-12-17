@@ -63,11 +63,13 @@ export function simulateMatch(first, second, rules, random = Math.random) {
     const bowlers = [...fielding.players].sort((a, b) =>
       Number(b.bowler) - Number(a.bowler) || legalBalls(b) - legalBalls(a)).slice(0, 5);
     let striker = 0, partner = 1, next = 2, runs = 0, wickets = 0, balls = 0, extras = 0;
+    let currentOver = 0;
     while (balls < totalBalls && wickets < 10 && runs < limit) {
-      const over = Math.floor(balls / 6);
+      const overNumber = currentOver + 1;
+      const ballInOver = balls % 6 + 1;
       const phase = balls < totalBalls * .3 ? 0 : balls < totalBalls * .75 ? 1 : 2;
       const batter = order[striker];
-      const bowler = bowlers[over % bowlers.length];
+      const bowler = bowlers[currentOver % bowlers.length];
       // At most one simulated wide can precede a legal ball.
       const wide = extras === 0 && random() < .035;
       const weights = deliveryWeights(batter, bowler, phase, rules, index === 1,
@@ -106,10 +108,13 @@ export function simulateMatch(first, second, rules, random = Math.random) {
           runs += outcome;
           if (outcome % 2) [striker, partner] = [partner, striker];
         }
-        if (balls % 6 === 0) [striker, partner] = [partner, striker];
+        if (balls % 6 === 0) {
+          [striker, partner] = [partner, striker];
+          currentOver++;
+        }
       }
       history.push({ index, batting, fielding, batter, bowler, outcome, runs, wickets, balls,
-        target: index ? limit : null, label: outcome === "Wd" ? `${oversText(balls)} + wide` : oversText(balls) });
+        overNumber, ballInOver, target: index ? limit : null });
     }
     innings.push({ team: batting, runs, wickets, balls });
   }
