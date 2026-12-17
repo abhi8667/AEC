@@ -1,0 +1,63 @@
+# Cricklytics
+
+Cricklytics is a T20 selection website with a plain HTML, CSS, and JavaScript frontend and a Python analytics backend. It provides an Archetype Explorer, Workload Monitor, and Playing XI Builder.
+
+## How the selection tools fit together
+
+- **Archetype Explorer** uses phase statistics from the powerplay, middle overs, and death overs. Separate batting and bowling K-means models supply the role labels, and a five-nearest-neighbor vote assigns profiles to those roles.
+- **Workload Monitor** compares the previous seven days of bowling attempts with the weekly average over the previous 28 days. The traffic-light bands and daily trend describe recorded match exposure. Unknown values indicate inadequate archive coverage or a sparse baseline.
+- **Playing XI Builder** compares a performance-only lineup with a workload-aware lineup under the same tactical quotas. It shows eligible swaps and exports the comparison as JSON.
+
+The original presentation used a simulated prototype to illustrate this workflow. The website uses the bundled IPL and Syed Mushtaq Ali Trophy archives and keeps the measured evaluation in `data/evaluation.json`.
+
+The hero uses a locally served, ImageGen-created WebP with pointer-driven perspective tilt. The image brief was a transparent, full-body 3D-style cricket batter finishing a cover drive in navy and teal kit with white pads, under teal rim lighting and without branding. The illustration depicts a fictional player.
+
+## Run locally
+
+Use Python 3.10 or newer. From this directory, run:
+
+```sh
+python3 server.py
+```
+
+Open [http://localhost:8000](http://localhost:8000). The included snapshot supplies 591 matches and the example roster. On the XI Builder, generate lineups to compare the two policies. The selection date applies across all views. Use the Archetype Explorer to look up the registry IDs needed to create a custom roster. The site runs without installing Python or JavaScript packages.
+
+`data/example-roster.csv` is the example roster used in the browser. The CSV requires these columns:
+
+| Field | Value |
+| --- | --- |
+| id | Cricsheet registry identifier |
+| available | true or false |
+| keeper | true or false |
+| opener | true or false |
+| bowler | true or false |
+
+Dates are limited to the 2026 evaluation period and the day after the last available match. Workload estimates reflect bowling attempts recorded in the included archives. An unknown status can represent an incomplete date window or a sparse baseline.
+
+## Reproduce the study
+
+Download the original [IPL archive](https://cricsheet.org/downloads/ipl_json.zip) and [SMAT archive](https://cricsheet.org/downloads/sma_json.zip). Then run:
+
+```sh
+python3 prepare.py --ipl /path/to/ipl_json.zip --smat /path/to/sma_json.zip --output reproduced
+python3 -m unittest -v
+```
+
+Compare input SHA-256 values in the original and reproduced snapshots before comparing results. An upstream archive revision can change the results. The JSON in `data/evaluation.json` includes per-date lineup summaries, five development folds per discipline, held-out role agreement, confusion matrices, the historical congestion screen, and workload sensitivity counts. The sensitivity compares the default rolling baseline with a 28-day baseline ending before the acute window and with the prototype's 65-attempt weekly floor. The evaluation selects reconstructed cross-team pools from prior appearances. Read the paper for the eligibility rules and limitations.
+
+## Deploy the website
+
+The included command starts a loopback development server. For a hosted copy, run the WSGI callable `application:app` on a Python-capable host with a production WSGI server and HTTPS. Serve the included frontend and API from the same origin. A static-only host lacks the Python selector and workload API.
+
+```sh
+python3 -m pip install gunicorn
+gunicorn --bind "0.0.0.0:${PORT:-8000}" application:app
+```
+
+## Research files
+
+The IEEE-format PDF and editable IEEEtran `main.tex` are under `research/`. The similarity PDF is a dated check against a limited source corpus and targeted public searches. The project contains its data provenance and policy settings so the findings can be reproduced.
+
+## Data attribution
+
+The snapshot transforms ball-by-ball data from [Cricsheet](https://cricsheet.org/) by aggregating deliveries into player-match phase counts and adding computed role models. Original archive licensing and attribution notices are included under `data/notices/` and in the snapshot metadata. See [Cricsheet licensing](https://cricsheet.org/licensing/).
