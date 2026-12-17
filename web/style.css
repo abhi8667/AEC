@@ -330,3 +330,38 @@ input[type="search"] { font-size: .89rem; }
   #squad-list .chip { white-space: normal; }
   #squad-list .compact-role { display: block; padding-left: 40px; font-size: .7rem; color: var(--muted); }
 }
+
+/* Squad selection */
+.sidebar nav a[aria-current="page"] { background:linear-gradient(110deg,#243f49,#101f26); color:white; box-shadow:0 4px 9px #102f3926; }
+#builder .panel { border-radius:18px; }
+.squad-toolbar { align-items:center; }
+.squad-toolbar .meta { padding:0; }
+#team-faces { display:flex; flex:0 0 auto; padding-left:9px; }
+#team-faces:empty { display:none; }
+#team-faces .player-avatar { width:44px; height:44px; flex-basis:44px; border:3px solid white; margin-left:-9px; border-radius:50%; }
+#squad-metrics > div { position:relative; overflow:hidden; border-radius:16px; }
+#squad-metrics > div:first-child { background:linear-gradient(125deg,#117b8c,#064956); }
+#squad-metrics > div:first-child::after { content:""; position:absolute; inset:0; background:linear-gradient(#ffffff10 1px,transparent 1px), linear-gradient(90deg,#ffffff10 1px,transparent 1px); background-size:38px 38px; }
+#squad-metrics strong { font-variant-numeric:tabular-nums; }
+#role-filters { display:flex; flex-wrap:wrap; gap:5px; margin:14px 0; }
+#role-filters button { font-size:.77rem; padding:6px 10px; min-height:32px; border-radius:20px; background:white; font-weight:550; }
+#role-filters button[aria-pressed=true] { color:white; background:#0b626c; border-color:#0b626c; }
+#squad-list tbody tr:hover { background:#f1f8f9; }
+#squad-list tr:has(.availability:not(:checked)) { background:#f3f5f6; color:#687982; }
+#squad-list .player-avatar { border-radius:50%; }
+#quotas small { color:#17685b; font-size:.74rem; font-weight:500; }
+#quotas .short small, #readiness.short { color:#953514; }
+#readiness { margin:12px 0; background:#edf8f4; color:#146349; font-size:.84rem; padding:9px 12px; border-radius:9px; }
+#readiness.short { background:#fff1e7; }
+#lineup-result { scroll-margin:16px; }
+.changes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:.8rem; margin-bottom:16px; }
+.changes > div { display:grid; align-content:start; padding:10px; background:#edf8f4; gap:9px; border-radius:12px; overflow-wrap:anywhere; }
+.changes > div + div { background:#f4f6f8; }
+.changes .player-avatar { width:26px; height:26px; flex-basis:26px; }
+@media(max-width:600px){
+  #team-faces .player-avatar { width:34px; height:34px; flex-basis:34px; }
+  #role-filters button { padding:6px 8px; }
+  .squad-toolbar > div:first-child { flex:1 1 100%; }
+  #squad-metrics > div { border-radius:11px; }
+  .changes { grid-template-columns:1fr; }
+}

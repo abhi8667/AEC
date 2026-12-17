@@ -8,6 +8,15 @@ const pageSize = 10;
 let config, profiles = [], directory = [], page = 0, focused, workloadPlayer, profileRequest = 0, workloadRequest = 0, lineupRequest = 0;
 const demo = { step: 0, result: null, request: 0, timer: null, attempts: null, loading: false };
 const rosterState = { rows: [], request: 0, loading: false };
+let squadFilter = "All";
+const filters = {
+  All: () => true,
+  Openers: p => p.opener,
+  Keepers: p => p.keeper,
+  Bowlers: p => p.bowler,
+  Finishers: p => p.roles.includes("Finisher"),
+  Unavailable: p => !p.available
+};
 const rosterFields = ["id", "available", "keeper", "opener", "bowler"];
 const editableRoles = { keeper: "Wicketkeeper", opener: "Opener", bowler: "Bowling option" };
 
@@ -482,17 +491,32 @@ async function calculate(event) {
     output.replaceChildren(el("h2", "Recommended XI"), el("p", "Selection date " + lineup.date, "meta"));
     if (!workloadAware.infeasible && !performanceOnly.infeasible) {
       const scoreChange = workloadAware.meanScore - performanceOnly.meanScore;
-      const samePlayers = workloadAware.players.every(player => performanceOnly.players.some(other => other.id === player.id));
+      const difference = (a, b) => a.players.filter(p => !b.players.some(other => other.id === p.id));
+      const added = difference(workloadAware, performanceOnly);
+      const removed = difference(performanceOnly, workloadAware);
+      const samePlayers = !added.length;
       const outcome = samePlayers
         ? "Both policies selected the same XI."
         : (scoreChange > 0 ? "+" : "") + fmt(scoreChange) +
           " performance points · " + (performanceOnly.red - workloadAware.red) + " fewer red flags";
       output.append(el("p", outcome, "selection-outcome"));
+      if (!samePlayers) {
+        const changes = el("div", undefined, "changes");
+        for (const [title, players] of [["In with workload rules", added], ["Out with workload rules", removed]]) {
+          const column = el("div");
+          column.append(el("strong", title));
+          for (const player of players) column.append(playerName(player));
+          changes.append(column);
+        }
+        output.append(changes);
+      }
     }
     const baseline = el("details", undefined, "baseline");
     baseline.append(el("summary", "Compare performance-only XI"),
       displayLineup("Performance-only XI", performanceOnly, quotas));
     output.append(displayLineup("Workload-aware XI", workloadAware, quotas), baseline, download);
+    output.focus({preventScroll:true});
+    output.scrollIntoView({block:"start"});
   } catch (error) { if (request === lineupRequest) output.replaceChildren(el("p", error.message, "error")); }
   finally { if (request === lineupRequest) refreshSquadMetrics(); }
 }
@@ -502,11 +526,24 @@ function rosterCSV(rows) {
 function refreshSquadMetrics() {
   const available = rosterState.rows.filter(row => row.available);
   const red = available.filter(row => row.workload.band === "Red").length;
+  const eligible = available.filter(row => row.workload.band !== "Red");
+  const gaps = [];
+  if (eligible.length < 11) gaps.push((11 - eligible.length) + " more players");
+  for (const [key, label] of Object.entries(qLabels)) {
+    const input = $("quota-" + key);
+    const count = eligible.filter(p => key === "death" ? p.bowler && p.roles.includes("Death bowler") : p[key]).length;
+    const missing = input.valueAsNumber - count;
+    input.parentElement.querySelector("small").textContent = count + " eligible";
+    input.parentElement.classList.toggle("short", missing > 0);
+    if (missing > 0) gaps.push(label + " (" + missing + " short)");
+  }
+  $("readiness").textContent = gaps.length ? "Workload-aware XI needs " + gaps.join(", ") : "Enough eligible players for each role";
+  $("readiness").classList.toggle("short", !!gaps.length);
   const known = available.filter(row => row.bowler && row.workload.ratio != null).length;
   $("squad-metrics").replaceChildren(...[
     [available.length + " / " + rosterState.rows.length, "Available players"],
-    [known, "Bowlers with known workload"],
-    [red, "Available players flagged red"]
+    [known + " / " + available.filter(p => p.bowler).length, "Bowlers with workload data"],
+    [red, "Red flags among available players"]
   ].map(([value, title]) => {
     const item = el("div");
     item.append(el("span", title), el("strong", value));
@@ -522,10 +559,11 @@ function invalidateLineup() {
 }
 function renderSquad() {
   const query = $("squad-search").value.trim().toLowerCase();
-  const rows = rosterState.rows.filter(row =>
+  const rows = rosterState.rows.filter(row => filters[squadFilter](row) &&
     (row.name + " " + displayPlayerName(row) + " " + row.id).toLowerCase().includes(query));
+  for (const button of $("role-filters").children) button.setAttribute("aria-pressed", button.textContent === squadFilter);
   if (!rows.length) {
-    $("squad-list").replaceChildren(el("p", "No players match this search.", "meta"));
+    $("squad-list").replaceChildren(el("p", "No matching players. Try All or clear the search.", "meta"));
     return;
   }
   $("squad-list").replaceChildren(table(["Player", "Tactical role", "Workload", "Available"], rows.map(row => {
@@ -546,7 +584,7 @@ function renderSquad() {
       const input = el("input");
       input.type = "checkbox";
       input.checked = row[key];
-      input.addEventListener("change", () => { row[key] = input.checked; updateRole(); invalidateLineup(); });
+      input.addEventListener("change", () => { row[key] = input.checked; updateRole(); invalidateLineup(); if (!filters[squadFilter](row)) renderSquad(); });
       option.append(input, name);
       controls.append(option);
     }
@@ -557,7 +595,7 @@ function renderSquad() {
     available.type = "checkbox";
     available.checked = row.available;
     available.setAttribute("aria-label", displayPlayerName(row) + " available");
-    available.addEventListener("change", () => { row.available = available.checked; invalidateLineup(); });
+    available.addEventListener("change", () => { row.available = available.checked; invalidateLineup(); if (squadFilter === "Unavailable") renderSquad(); });
     const load = pill(row.workload.band);
     return [identity, label, load, available];
   })));
@@ -574,6 +612,7 @@ async function loadRoster(csv) {
       body: JSON.stringify({ date: readDate(), roster: csv }) });
     if (request !== rosterState.request) return false;
     rosterState.rows = rows;
+    $("team-faces").replaceChildren(...rows.filter(p => config.portraits?.[p.id]).slice(0, 5).map(playerAvatar));
     renderSquad();
     message.textContent = "";
     return true;
@@ -598,6 +637,7 @@ async function chooseSquad(id) {
   $("squad-description").textContent = preset
     ? `IPL ${preset.season} archive · squad observed through the season`
     : "22-player cross-team roster from the guided walkthrough";
+  squadFilter = "All";
   $("squad-search").value = "";
   rosterState.rows = [];
   $("squad-list").replaceChildren();
@@ -614,6 +654,12 @@ function dateChanged() {
   else invalidateLineup();
 }
 function setupSquads() {
+  for (const name of Object.keys(filters)) {
+    const button = el("button", name);
+    button.type = "button";
+    button.addEventListener("click", () => { squadFilter = name; renderSquad(); });
+    $("role-filters").append(button);
+  }
   for (const team of config.squads) {
     $("squad-select").add(new Option(team.name, team.id));
     const button = el("button", team.name, "team-option");
@@ -651,8 +697,8 @@ async function init() {
     for (const [key, label] of Object.entries(qLabels)) {
       const wrapper = el("label", label), input = el("input");
       Object.assign(input, { id: "quota-" + key, type: "number", min: 0, max: 11, required: true, value: config.quotas[key] });
-      input.addEventListener("change", invalidateLineup);
-      wrapper.append(input);
+      input.addEventListener("input", invalidateLineup);
+      wrapper.append(input, el("small"));
       $("quotas").append(wrapper);
     }
     setupSquads();
