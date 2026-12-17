@@ -1,5 +1,5 @@
 import { oversText, pitchNotes, simulateMatch, weatherNotes } from "./match-engine.mjs";
-import { createScene } from "./match-scene.mjs";
+import { ballPosition, battingMotion, beyondBoundary, createScene, deliveryDuration } from "./match-scene.mjs";
 
 const get = id => document.getElementById(id);
 const simulator = get("simulator");
@@ -7,6 +7,7 @@ const form = get("sim-form");
 const home = get("sim-home"), away = get("sim-away");
 const pitch = get("sim-pitch"), weather = get("sim-weather");
 const score = get("sim-score"), actors = get("sim-actors"), status = get("sim-status");
+const action = get("sim-action");
 const feed = get("sim-feed"), comparison = get("sim-comparison");
 const play = get("sim-play"), next = get("sim-next"), finish = get("sim-finish"), replay = get("sim-replay");
 const controls = simulator.querySelector(".sim-controls");
@@ -111,7 +112,25 @@ function renderResult() {
 function renderActors(ball) {
   actors.hidden = false;
   actors.replaceChildren(node("small", `Over ${ball.overNumber} · Ball ${ball.ballInOver}`, "sim-delivery-marker"),
-    node("span", "Bowler: " + ball.bowler.name), node("span", "Batter: " + ball.batter.name));
+    node("span", "Bowler: " + ball.bowler.name), node("span", "Striker: " + ball.batter.name),
+    node("span", "Non-striker: " + ball.nonStriker.name));
+}
+
+function renderMotion(ball, progress) {
+  draw(ball, progress);
+  const { time, completed, running } = battingMotion(ball.outcome, progress);
+  let caption = "";
+  if ([1, 2, 3].includes(ball.outcome)) {
+    if (completed) caption = `${completed} ${completed === 1 ? "run" : "runs"} completed`;
+    else if (running) caption = "Batters running";
+  } else if ([4, 6].includes(ball.outcome) && beyondBoundary(ballPosition(ball.outcome, time))) {
+    caption = ball.outcome === 6 ? "SIX · Clears the rope" : "FOUR · Reaches the rope";
+  }
+  else if (ball.outcome === "W" && time >= 1.12) caption = "WICKET · Bowled";
+  else if (ball.outcome === "Wd" && time >= 1.07) caption = "WIDE · Extra ball";
+  else if (ball.outcome === 0 && time >= 1.37) caption = "DOT BALL";
+  if (action.textContent !== caption) action.textContent = caption;
+  action.hidden = !caption;
 }
 
 function renderDelivery(ball, record = true) {
@@ -139,7 +158,7 @@ function renderDelivery(ball, record = true) {
 
 function settle(ball) {
   activeBall = null;
-  draw(ball, 1);
+  renderMotion(ball, 1);
   renderDelivery(ball);
   if (cursor === match.history.length) renderResult();
   else {
@@ -158,10 +177,11 @@ function advance() {
   if (previous && previous.index !== ball.index) renderDelivery({ ...ball, runs: 0, balls: 0, wickets: 0 }, false);
   else renderActors(ball);
   const begin = performance.now();
+  const duration = deliveryDuration(ball.outcome) * 1000;
   function animate(now) {
-    const progress = Math.max(0, Math.min(1, (now - begin) / 940));
+    const progress = Math.max(0, Math.min(1, (now - begin) / duration));
     if (progress === 1) settle(ball);
-    else { draw(ball, progress); frame = requestAnimationFrame(animate); }
+    else { renderMotion(ball, progress); frame = requestAnimationFrame(animate); }
   }
   frame = requestAnimationFrame(animate);
 }
@@ -171,7 +191,7 @@ function resetReplay() {
   activeBall = null;
   cursor = 0;
   feed.replaceChildren();
-  comparison.hidden = true;
+  comparison.hidden = action.hidden = true;
   const opening = { ...match.history[0], runs: 0, balls: 0, wickets: 0 };
   renderDelivery(opening, false);
   draw(null, 0, opening.batting.id, opening.fielding.id);
@@ -187,7 +207,7 @@ form.addEventListener("submit", async event => {
   activeBall = null;
   busy = true;
   match = null;
-  controls.hidden = comparison.hidden = actors.hidden = true;
+  controls.hidden = comparison.hidden = actors.hidden = action.hidden = true;
   score.textContent = "Preparing the match";
   feed.replaceChildren();
   const [homeId, awayId] = [home.value, away.value];
@@ -233,7 +253,7 @@ finish.addEventListener("click", () => {
   cursor = match.history.length;
   feed.replaceChildren();
   for (const ball of match.history.slice(-5)) renderDelivery(ball);
-  draw(match.history.at(-1), 1);
+  renderMotion(match.history.at(-1), 1);
   renderResult();
 });
 replay.addEventListener("click", resetReplay);

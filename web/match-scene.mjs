@@ -1,6 +1,70 @@
 const W = 1000, H = 565;
 const mix = (a, b, t) => a + (b - a) * t;
+const clamp = t => Math.max(0, Math.min(t, 1));
+const ease = t => t * t * (3 - 2 * t);
 const camera = [10, 8.5, -17];
+const releaseAt = .42, contactAt = .94, startRunningAt = 1.03, secondsPerRun = 1.35;
+const nearCrease = -7.7, farCrease = 8.7;
+const rope = { x: 23, z: 31, centerZ: 5 };
+
+export function beyondBoundary(position) {
+  return !!position && (position[0] / rope.x) ** 2 + ((position[2] - rope.centerZ) / rope.z) ** 2 >= 1;
+}
+
+function runningRuns(outcome) {
+  return [1, 2, 3].includes(outcome) ? outcome : 0;
+}
+
+export function deliveryDuration(outcome) {
+  const runs = runningRuns(outcome);
+  if (runs) return startRunningAt + runs * secondsPerRun + .35;
+  return outcome === 6 ? 2.8 : outcome === 4 ? 2.55 : 1.5;
+}
+
+export function battingMotion(outcome, progress) {
+  const time = deliveryDuration(outcome) * clamp(progress);
+  const runs = runningRuns(outcome);
+  const elapsedLegs = Math.max(0, Math.min(runs, (time - startRunningAt) / secondsPerRun));
+  const completed = Math.floor(elapsedLegs + 1e-9);
+  const leg = Math.floor(elapsedLegs);
+  const fraction = elapsedLegs - leg;
+  const toFar = leg % 2 === 0;
+  const position = toFar ? ease(fraction) : 1 - ease(fraction);
+  const running = runs > 0 && time >= startRunningAt && completed < runs;
+  return { time, completed, running, stride: fraction * Math.PI * 9,
+    striker: { x: .85, z: mix(nearCrease, farCrease, position), direction: toFar ? 1 : -1 },
+    partner: { x: -1.14, z: mix(farCrease, nearCrease, position), direction: toFar ? -1 : 1 } };
+}
+
+export function ballPosition(outcome, time, shotSide = 1) {
+  if (time < releaseAt) return null;
+  if (time <= contactAt) {
+    const travel = (time - releaseAt) / (contactAt - releaseAt);
+    const height = travel < .71 ? mix(1.95, .09, travel / .71) : mix(.09, .5, (travel - .71) / .29);
+    return [mix(-.42, outcome === "Wd" ? 1.38 : .13, travel), height, mix(7.9, -7.4, travel)];
+  }
+  const elapsed = time - contactAt;
+  if (outcome === 6) {
+    // The ball is still in the air as it passes the boundary rope.
+    const f = clamp(elapsed / 1.83);
+    return [mix(.13, 8 * shotSide, f), mix(.5, 1, f) + 49 * f * (1 - f), mix(-7.4, 45, f)];
+  }
+  if (outcome === 4) {
+    const f = clamp(elapsed / 1.59);
+    return [mix(.13, 16 * shotSide, f), .075 + Math.abs(Math.sin(f * Math.PI * 3)) * (1 - f) * .57 + .425 * Math.exp(-14 * f),
+      mix(-7.4, 30, f)];
+  }
+  const runs = runningRuns(outcome);
+  if (runs) {
+    const f = clamp(elapsed / (1.02 + runs * .4));
+    return [mix(.13, [0, 7, 11, 15][runs] * shotSide, ease(f)), mix(.5, .09, f) + .52 * Math.sin(f * Math.PI * 2) ** 2 * (1 - f),
+      mix(-7.4, [0, 2, 13, 20][runs], ease(f))];
+  }
+  const f = clamp(elapsed / .32);
+  if (outcome === "W") return [mix(.13, .28, f), mix(.5, .12, f), mix(-7.4, -8.4, f)];
+  if (outcome === "Wd") return [mix(1.38, 1.65, f), mix(.5, .65, f), mix(-7.4, -10.25, f)];
+  return [mix(.13, -.26, f), mix(.5, .12, f), mix(-7.4, -10.1, f)];
+}
 function unit(vector) {
   const length = Math.hypot(...vector);
   return vector.map(value => value / length);
@@ -53,7 +117,7 @@ export function createScene(canvas) {
     for (const x of [-.15, 0, .15]) limb([x, .02, z], [x, .76, z], .043, "#f9e9ce");
     limb([-.17, .77, z], [.17, .77, z], .053, "#ffb95c");
   }
-  function player(x, z, kit, role, motion) {
+  function player(x, z, kit, role, motion, lofted = false) {
     const batter = role === "bat";
     const stride = batter ? motion * .3 : Math.sin(motion * Math.PI * 3) * .46;
     const lean = batter ? .09 * motion : .28 * motion;
@@ -75,18 +139,45 @@ export function createScene(canvas) {
     sphere(head, .169, batter ? kit[1] : skin);
     if (batter) limb(p(-.12,1.72,lean+.15), p(.13,1.72,lean+.15), .042, pads);
     const angle = motion * 2.7;
-    const hand = batter ? p(.38 * Math.cos(angle), 1.14 + .39 * motion, .19 + .35 * Math.sin(angle))
-      : p(.34, 1.47 + .68 * Math.sin(angle), lean + .56 * Math.cos(angle));
-    const elbow = batter ? p(.35, 1.23, .16) : p(.40, 1.56 + .33 * Math.sin(angle), lean + .20);
+    const hand = batter ? p(.38 * Math.cos(angle), 1.14 + (lofted ? .70 : .39) * motion, .19 + .35 * Math.sin(angle))
+      : role === "field" ? p(.33, .99 + motion, .2 + motion)
+        : p(.34, 1.47 + .68 * Math.sin(angle), lean + .56 * Math.cos(angle));
+    const elbow = batter ? p(.35, 1.23, .16) : role === "field" ? p(.33, 1.21, .10)
+      : p(.40, 1.56 + .33 * Math.sin(angle), lean + .20);
     limb(p(.23, 1.44, lean), elbow, .15, kit[0]); limb(elbow, hand, .10, skin);
     const offHand = batter ? p(hand[0]-x-.09, hand[1]-.03, hand[2]-z+.06) : p(-.32,1.10,lean+.15);
     limb(p(-.23,1.43,lean), p(-.29,1.21,lean+.18), .15, kit[0]);
     limb(p(-.29,1.21,lean+.18), offHand, .10, skin);
     if (batter) {
-      const tip = p(hand[0]-x+.65*Math.cos(angle+.8), hand[1]-.69*Math.cos(angle), hand[2]-z+.63*Math.sin(angle));
+      const tip = p(hand[0]-x+.65*Math.cos(angle+.8),
+        hand[1]-.69*Math.cos(angle)+(lofted ? .52 * motion : 0), hand[2]-z+.63*Math.sin(angle));
       limb(hand, tip, .105, "#f6c784");
       sphere(hand, .08, "#fff1da");
     }
+  }
+
+  function runningPlayer({ x, z, direction }, kit, stride, batting = true) {
+    const p = (dx, y, dz = 0) => [x + dx, y, z + dz * direction];
+    const pad = batting ? "#e1ecf2" : kit[1];
+    const [sx, sy, scale] = project(p(0, .02));
+    ctx.fillStyle = "#072a2578";
+    ctx.beginPath(); ctx.ellipse(sx, sy, scale * .45, scale * .19, -.15, 0, Math.PI * 2); ctx.fill();
+    const lift = .07 * Math.abs(Math.sin(stride));
+    for (const side of [-1, 1]) {
+      const pace = Math.sin(stride) * side;
+      const foot = p(side * .18, .09 + .21 * Math.max(0, pace), .57 * pace);
+      const knee = p(side * .16, .50 + .15 * Math.max(0, pace), .38 * pace + .12);
+      limb(p(side * .13, .95 + lift), knee, .23, kit[1]);
+      limb(knee, foot, .16, pad);
+      limb(foot, p(side * .18, foot[1], .57 * pace + .14), .10, "#f6f5e6");
+      const armSwing = -.34 * pace;
+      limb(p(side * .22, 1.41 + lift, .23), p(side * .30, 1.20, armSwing), .14, kit[0]);
+      limb(p(side * .30, 1.20, armSwing), p(side * .30, 1.24, armSwing + .30), .10, "#b97854");
+    }
+    limb(p(0, .94 + lift), p(0, 1.45 + lift, .24), .43, kit[0]);
+    sphere(p(0, 1.69 + lift, .31), .16, batting ? kit[1] : "#ba805c");
+    if (batting) limb(p(.31, 1.24, .26 - .34 * Math.sin(stride)),
+      p(.43, .49, -.40 - .34 * Math.sin(stride)), .10, "#e8b97c");
   }
 
   const backdrop = document.createElement("canvas");
@@ -122,8 +213,15 @@ export function createScene(canvas) {
       ctx.fillRect(0, y, W, (i * 2 + 1) * 1.7);
     }
     ctx.restore();
-    ctx.strokeStyle = "#bfe8a2a8"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(510, 421, 662, 268, 0, Math.PI, 2*Math.PI); ctx.stroke();
+    ctx.strokeStyle = "#e4f0b2"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const angle = mix(-.32, Math.PI + .32, i / 72);
+      const [x, y] = project([rope.x * Math.cos(angle), .08, rope.centerZ + rope.z * Math.sin(angle)]);
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
     patch(-1.40,1.40,-9.4,10.2,"#bb955e");
     patch(-1.25,1.25,-9.2,10.1,"#d3b17a");
     for (const z of [-7.25, 8.25]) patch(-1.6,1.6,z,z+.065,"#fff5d4",.01);
@@ -144,35 +242,64 @@ export function createScene(canvas) {
     ctx.drawImage(backdrop, 0, 0);
     const batKit = kits[ball?.batting.id ?? home];
     const bowlKit = kits[ball?.fielding.id ?? away];
+    const outcome = ball?.outcome;
+    const motion = battingMotion(outcome, time);
+    const shotSide = ball && (ball.overNumber + ball.ballInOver) % 2 ? -1 : 1;
+    const elapsed = motion.time;
+    const runs = runningRuns(outcome);
+    const sweep = clamp((elapsed - contactAt + .15) / .48);
+    const swing = typeof outcome === "number" && outcome > 0 ? Math.sin(sweep * Math.PI * .78) : 0;
+    const bowlerRun = clamp(elapsed / (releaseAt + .12));
+    const fielders = [];
+    function place(x, z, draw) { fielders.push({ depth: project([x, 0, z])[2], draw }); }
     wickets(9.34);
-    player(4, 9, bowlKit, "field", 0);
-    player(-.2, 10.8, bowlKit, "field", 0);
-    const run = Math.min(time / .39, 1);
-    player(-.51, mix(11.3, 8.1, run), bowlKit, "bowl", ball ? run : 0);
-    const swing = time < .68 ? 0 : Math.sin(Math.min((time - .68) / .32, 1) * Math.PI * .76);
-    player(.66, -7.65, batKit, "bat", ball?.outcome === "W" ? swing * .25 : swing);
-    if (ball?.outcome === "W" && time > .79) {
-      const t = (time - .79) / .21;
+    if (outcome === "W" && elapsed > contactAt + .12) {
+      const t = clamp((elapsed - contactAt - .12) / .38);
       limb([-.15,.1,-8.15],[-.15 - .52*t,.76-.56*t,-8.15],.048,"#ffbd7d");
       limb([.05,.3+t*.20,-8.2],[.22,.45+t*.18,-8.4],.049,"#ffe9ca");
     } else wickets(-8.2);
-    if (!ball || time < .29) return;
-    const flight = t => {
-      if (t <= .77) {
-        const v = (t - .29) / .48;
-        return [mix(-.4,.12,v) + (ball.outcome === "Wd" ? v * 1.9 : 0),
-          v < .72 ? mix(1.95,.11,v/.72) : mix(.11,.59,(v-.72)/.28), mix(8.2,-7.62,v)];
-      }
-      const f = (t - .77)/.23, loft = ball.outcome === 6 ? 4.9 : ball.outcome === 4 ? 1.2 : .38;
-      const hit = typeof ball.outcome === "number" && ball.outcome > 0;
-      return hit ? [mix(.12, ball.outcome === 4 ? -9 : 7,f), .59 + Math.sin(f*2.2) * loft, mix(-7.62,8,f)]
-        : [ball.outcome === "Wd" ? 2 : .12,.59,mix(-7.62,-9.2,f)];
-    };
+    const bowlZ = mix(11.3, 7.9, bowlerRun);
+    place(-.51, bowlZ, () => player(-.51, bowlZ, bowlKit, "bowl", bowlerRun));
+    place(-.40, -9.75, () => player(-.40, -9.75, bowlKit, "field", outcome === "Wd" && elapsed > contactAt ? .22 : 0));
+    place(-7 * shotSide, 15, () => player(-7 * shotSide, 15, bowlKit, "field", 0));
+    place(12 * shotSide, 23, () => player(12 * shotSide, 23, bowlKit, "field", 0));
+    let throwStart;
+    let throwBall;
+    if (runs) {
+      throwStart = contactAt + 1.12 + runs * .43;
+      const landing = ballPosition(outcome, throwStart, shotSide);
+      const fieldTime = ease(clamp((elapsed - contactAt - .08) / (throwStart - contactAt - .08)));
+      const fielder = { x: mix(8 * shotSide, landing[0], fieldTime), z: mix(10, landing[2], fieldTime), direction: runs === 1 ? -1 : 1 };
+      place(fielder.x, fielder.z, () => {
+        if (fieldTime > 0 && fieldTime < 1) runningPlayer(fielder, bowlKit, fieldTime * 13, false);
+        else player(fielder.x, fielder.z, bowlKit, "field", fieldTime === 1 && elapsed < throwStart + .35 ? .28 : 0);
+      });
+      throwBall = moment => {
+        const f = clamp((moment - throwStart) / .72);
+        const near = runs % 2 ? 8.87 : -9.7;
+        return [mix(landing[0], near > 0 ? -.48 : -.25, f), mix(1.08, .55, f) + Math.sin(Math.PI * f) * 2.1,
+          mix(landing[2], near, f)];
+      };
+    } else place(8 * shotSide, 10, () => player(8 * shotSide, 10, bowlKit, "field", 0));
+
+    for (const [runner, hitting] of [[motion.striker, true], [motion.partner, false]]) {
+      place(runner.x, runner.z, () => {
+        if (motion.running) runningPlayer(runner, batKit, motion.stride);
+        else player(runner.x, runner.z, batKit, "bat", hitting && motion.completed === 0 ? swing : 0, hitting && outcome === 6);
+      });
+    }
+    fielders.sort((a, b) => a.depth - b.depth).forEach(actor => actor.draw());
+    if (!ball || elapsed < releaseAt) return;
+    const flight = t => throwBall && t >= throwStart ? throwBall(t) : ballPosition(outcome, t, shotSide);
+    const position = flight(elapsed);
+    const [sx, sy, scale] = project([position[0], .02, position[2]]);
+    ctx.fillStyle = "#09262075";
+    ctx.beginPath(); ctx.ellipse(sx, sy, scale * .105, scale * .052, 0, 0, Math.PI * 2); ctx.fill();
     for (let i = 4; i > 0; i--) {
       ctx.globalAlpha = .08 + (.04 * (4-i));
-      sphere(flight(Math.max(.29,time-i*.026)),.073,"#fff3bf");
+      sphere(flight(Math.max(releaseAt, elapsed - i*.026)),.075,"#fff3bf");
     }
     ctx.globalAlpha = 1;
-    sphere(flight(time),.083,"#fff5d8");
+    sphere(position,.106,"#fff5d8");
   };
 }

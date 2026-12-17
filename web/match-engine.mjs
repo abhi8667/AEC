@@ -69,6 +69,7 @@ export function simulateMatch(first, second, rules, random = Math.random) {
       const ballInOver = balls % 6 + 1;
       const phase = balls < totalBalls * .3 ? 0 : balls < totalBalls * .75 ? 1 : 2;
       const batter = order[striker];
+      const nonStriker = order[partner];
       const bowler = bowlers[currentOver % bowlers.length];
       // At most one simulated wide can precede a legal ball.
       const wide = extras === 0 && random() < .035;
@@ -113,7 +114,7 @@ export function simulateMatch(first, second, rules, random = Math.random) {
           currentOver++;
         }
       }
-      history.push({ index, batting, fielding, batter, bowler, outcome, runs, wickets, balls,
+      history.push({ index, batting, fielding, batter, nonStriker, bowler, outcome, runs, wickets, balls,
         overNumber, ballInOver, target: index ? limit : null });
     }
     innings.push({ team: batting, runs, wickets, balls });

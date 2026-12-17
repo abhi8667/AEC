@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { simulateMatch } from "./web/match-engine.mjs";
+import { ballPosition, battingMotion, beyondBoundary, deliveryDuration } from "./web/match-scene.mjs";
 
 function team(id) {
   return { id, name: id, players: Array.from({ length: 11 }, (_, i) =>
@@ -69,5 +70,31 @@ test("one bowler delivers the entire over, including wides and the sixth legal b
       assert.equal(spell.at(-1).balls, over * 6);
     }
     assert.notEqual(deliveries[11].bowler.id, deliveries[12].bowler.id);
+  }
+});
+
+test("both batters exchange ends for every completed run", () => {
+  const initial = battingMotion(0, 0);
+  for (const runs of [1, 2, 3]) {
+    const halfway = battingMotion(runs, (1.03 + 1.35 / 2) / deliveryDuration(runs));
+    assert.ok(halfway.running);
+    assert.ok(Math.abs(halfway.striker.z - halfway.partner.z) < 1e-8);
+    assert.notEqual(halfway.striker.x, halfway.partner.x);
+    for (let completed = 1; completed <= runs; completed++) {
+      const after = battingMotion(runs, (1.03 + completed * 1.35 + .001) / deliveryDuration(runs));
+      assert.equal(after.completed, completed);
+      assert.ok(Math.abs(after.striker.z - (completed % 2 ? initial.partner.z : initial.striker.z)) < .001);
+      assert.ok(Math.abs(after.partner.z - (completed % 2 ? initial.striker.z : initial.partner.z)) < .001);
+    }
+  }
+});
+
+test("a six crosses the rope in the air while a four crosses near ground level", () => {
+  for (const outcome of [4, 6]) {
+    const duration = deliveryDuration(outcome);
+    const frames = Array.from({ length: 101 }, (_, frame) => ballPosition(outcome, duration * frame / 100));
+    const crossing = frames.find(beyondBoundary);
+    assert.ok(crossing);
+    assert.ok(outcome === 6 ? crossing[1] > 4 : crossing[1] < 1);
   }
 });
