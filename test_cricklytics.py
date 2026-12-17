@@ -89,6 +89,47 @@ class CricklyticsTests(unittest.TestCase):
                          "CSV header must contain id, available, keeper, opener, bowler.")
         self.assertEqual(response[-1], "400 Bad Request")
 
+    def test_team_logs_drive_lineups_without_archive_fallback(self):
+        app = make_app(load_engine())
+        cutoff = date(2027, 1, 8)
+        players = [
+            dict(id=f"team-00000000-0000-0000-0000-{i:012d}", name=f"Player {i}",
+                 available=True, keeper=i == 1, opener=i < 3, finisher=i == 3,
+                 bowler=True, death=i in (4, 5), rating=100-i, logs={})
+            for i in range(12)
+        ]
+        top = players[0]
+        top["logs"] = {str(cutoff-timedelta(days=offset)):
+                       dict(match=48 if offset == 1 else 0, training=25 if offset == 8 else 0)
+                       for offset in range(1, 29)}
+
+        def request(path, roster):
+            response = []
+            body = json.dumps(dict(date=str(cutoff), teamRoster=roster, quotas=QUOTAS)).encode()
+            result = app(dict(REQUEST_METHOD="POST", PATH_INFO=path, QUERY_STRING="",
+                              CONTENT_LENGTH=str(len(body)), **{"wsgi.input": io.BytesIO(body)}),
+                         lambda status, headers: response.append(status))
+            return response[0], json.loads(b"".join(result))
+
+        status, rows = request("/api/roster", players)
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(rows[0]["workload"]["band"], "Red")
+        self.assertAlmostEqual(rows[0]["workload"]["ratio"], 48 / 18.25)
+        self.assertNotIn("logs", rows[0])
+        self.assertEqual(rows[1]["workload"]["band"], "Unknown")
+        self.assertEqual(rows[1]["workload"]["source"], "team")
+        status, result = request("/api/lineups", players)
+        self.assertEqual(status, "200 OK")
+        self.assertIn(top["id"], {p["id"] for p in result["performanceOnly"]["players"]})
+        self.assertNotIn(top["id"], {p["id"] for p in result["workloadAware"]["players"]})
+        self.assertEqual(len(result["workloadAware"]["players"]), 11)
+        del top["logs"][str(cutoff-timedelta(days=28))]
+        _, rows = request("/api/roster", players)
+        self.assertEqual(rows[0]["workload"]["band"], "Unknown")
+        self.assertEqual(rows[0]["workload"]["loggedDays"], 27)
+        top["logs"][str(cutoff)] = dict(match=50, training=0)
+        self.assertEqual(request("/api/roster", players)[0], "400 Bad Request")
+
     def test_guided_demo_updates_overlapping_baseline_and_reruns_selection(self):
         engine = load_engine()
         app = make_app(engine)

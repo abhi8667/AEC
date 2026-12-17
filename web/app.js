@@ -7,7 +7,7 @@ const colors = ["#258057", "#466bb4", "#a85488", "#007e88", "#9b6722", "#894aa8"
 const pageSize = 10;
 let config, profiles = [], directory = [], page = 0, focused, workloadPlayer, profileRequest = 0, workloadRequest = 0, lineupRequest = 0;
 const demo = { step: 0, result: null, request: 0, timer: null, attempts: null, loading: false };
-const rosterState = { rows: [], request: 0, loading: false };
+const rosterState = { rows: [], request: 0, loading: false, teamId: null };
 let squadFilter = "All";
 const filters = {
   All: () => true,
@@ -55,12 +55,16 @@ function playerName(player) {
   return name;
 }
 function displayPlayerName(player) {
-  return config?.portraits?.[player.id]?.name?.replace(/ \(cricketer\)$/, "") || player.name;
+  return player.workload?.source === "team" ? player.name
+    : config?.portraits?.[player.id]?.name?.replace(/ \(cricketer\)$/, "") || player.name;
 }
 function readDate() {
   const field = $("date");
-  if (!field.reportValidity()) throw new Error("Choose a date within the archive period.");
+  if (!field.reportValidity()) throw new Error("Choose a valid selection date.");
   return field.value;
+}
+function readArchiveDate() {
+  return [readDate(), config.maxDate].sort()[0];
 }
 async function api(path, options) {
   const response = await fetch(path, options);
@@ -98,11 +102,11 @@ function metrics(entries) {
 }
 function showView() {
   const views = { overview: "Overview", builder: "Playing XI", explorer: "Archetypes",
-    workload: "Workload", demo: "Guided demo", simulator: "Match Simulator" };
+    workload: "Workload", demo: "Guided demo", simulator: "Match Simulator", team: "Team Workspace" };
   const route = location.hash.slice(1);
   const selected = Object.hasOwn(views, route) ? route : "builder";
   $("workspace-title").textContent = views[selected];
-  $("selection-date-control").hidden = ["demo", "simulator"].includes(selected);
+  $("selection-date-control").hidden = ["demo", "simulator", "team"].includes(selected);
   for (const view of Object.keys(views)) {
     $(view).hidden = view !== selected;
     const link = document.querySelector('nav a[href="#' + view + '"]');
@@ -115,7 +119,7 @@ function showView() {
 async function loadProfiles() {
   const request = ++profileRequest;
   try {
-    const date = readDate();
+    const date = readArchiveDate();
     status("Loading player profiles…");
     const params = new URLSearchParams({ date, competition: $("league").value, role: $("role").value });
     if ($("league").value === "All" && !$("role").value) {
@@ -217,7 +221,7 @@ async function showWorkload(id) {
   try {
     workloadPlayer = id;
     output.replaceChildren(el("p", "Loading workload…"));
-    const result = await api("/api/players/" + encodeURIComponent(id) + "/workload?date=" + readDate());
+    const result = await api("/api/players/" + encodeURIComponent(id) + "/workload?date=" + readArchiveDate());
     if (request !== workloadRequest) return;
     const w = result.current, name = el("h3", result.name);
     const history = el("details");
@@ -497,7 +501,7 @@ async function calculate(event) {
   try {
     const quotas = Object.fromEntries(Object.keys(qLabels).map(k => [k, $("quota-" + k).valueAsNumber]));
     const lineup = await api("/api/lineups", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date: readDate(), roster: rosterCSV(rosterState.rows), quotas }) });
+      body: JSON.stringify({ ...selectionPayload(), quotas }) });
     if (request !== lineupRequest) return;
     const download = el("button", "Download comparison");
     download.addEventListener("click", () => save(lineup));
@@ -541,6 +545,17 @@ async function calculate(event) {
 }
 function rosterCSV(rows) {
   return [rosterFields.join(","), ...rows.map(row => rosterFields.map(key => row[key]).join(","))].join("\n");
+}
+function selectionPayload(csv = rosterCSV(rosterState.rows)) {
+  const date = readDate();
+  if (!rosterState.teamId) return { date, roster: csv };
+  const saved = teamWorkspace.get(rosterState.teamId);
+  const byId = new Map(rosterState.rows.map(row => [row.id, row]));
+  return teamWorkspace.request(saved.players.map(p => {
+    const selected = byId.get(p.id);
+    return selected ? { ...p, available: selected.available, keeper: selected.keeper,
+      opener: selected.opener, bowler: selected.bowler } : p;
+  }), date);
 }
 function refreshSquadMetrics() {
   const available = rosterState.rows.filter(row => row.available);
@@ -616,6 +631,7 @@ function renderSquad() {
     available.setAttribute("aria-label", displayPlayerName(row) + " available");
     available.addEventListener("change", () => { row.available = available.checked; invalidateLineup(); if (squadFilter === "Unavailable") renderSquad(); });
     const load = pill(row.workload.band);
+    if (row.workload.source === "team") load.title = row.workload.loggedDays + " of 28 days logged in Team Workspace";
     return [identity, label, load, available];
   })));
 }
@@ -628,7 +644,7 @@ async function loadRoster(csv) {
   message.textContent = "Checking squad availability and workload…";
   try {
     const rows = await api("/api/roster", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date: readDate(), roster: csv }) });
+      body: JSON.stringify(selectionPayload(csv)) });
     if (request !== rosterState.request) return false;
     rosterState.rows = rows;
     $("team-faces").replaceChildren(...rows.filter(p => config.portraits?.[p.id]).slice(0, 5).map(playerAvatar));
@@ -650,6 +666,14 @@ function applyQuotaValues(quotas) {
   for (const [key, value] of Object.entries(quotas)) $("quota-" + key).value = value;
 }
 async function chooseSquad(id) {
+  if (id === "managed") {
+    const option = $("squad-select").querySelector('option[value="managed"]');
+    openManagedTeam(teamWorkspace.get(option.dataset.teamId), option.dataset.date);
+    return;
+  }
+  rosterState.teamId = null;
+  $("date").max = config.maxDate;
+  document.querySelector(".squad-tools").hidden = false;
   const preset = config.squads.find(team => team.id === id);
   const date = preset?.date ?? config.date;
   $("squad-select").value = preset?.id ?? "example";
@@ -668,10 +692,36 @@ async function chooseSquad(id) {
   if (workloadPlayer) showWorkload(workloadPlayer);
   await loadRoster(preset ? rosterCSV(preset.roster) : config.roster);
 }
+function openManagedTeam(team, date) {
+  rosterState.teamId = team.id;
+  rosterState.rows = [];
+  $("squad-list").replaceChildren();
+  $("team-faces").replaceChildren();
+  const select = $("squad-select");
+  let option = select.querySelector('option[value="managed"]');
+  if (!option) {
+    option = new Option(team.name, "managed");
+    select.add(option);
+  }
+  option.textContent = team.name;
+  option.dataset.teamId = team.id;
+  option.dataset.date = date;
+  select.value = "managed";
+  updateSquadTiles();
+  $("squad-description").textContent = "Team Workspace · match and training deliveries";
+  $("date").max = "2100-12-31";
+  $("date").value = date;
+  $("squad-search").value = "";
+  squadFilter = "All";
+  document.querySelector(".squad-tools").hidden = true;
+  applyQuotaValues(team.quotas);
+  location.hash = "builder";
+  loadRoster();
+}
 function dateChanged() {
   loadProfiles();
   if (workloadPlayer) showWorkload(workloadPlayer);
-  if (rosterState.rows.length) loadRoster(rosterCSV(rosterState.rows));
+  if (rosterState.teamId || rosterState.rows.length) loadRoster(rosterCSV(rosterState.rows));
   else invalidateLineup();
 }
 function updateSquadTiles() {
@@ -737,6 +787,7 @@ async function init() {
       $("quotas").append(wrapper);
     }
     setupSquads();
+    teamWorkspace.init(config, openManagedTeam);
     $("simulator").squads = config.squads;
     $("simulator").dispatchEvent(new Event("squads-ready"));
     await chooseSquad(config.squads.find(team => team.id === "MI")?.id ?? config.squads[0]?.id ?? "example");

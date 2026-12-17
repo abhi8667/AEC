@@ -3,6 +3,7 @@ import argparse
 import csv
 import io
 import json
+import re
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -13,7 +14,8 @@ from analytics import Analytics, QUOTAS, roster_profiles
 
 ROOT = Path(__file__).parent
 STATIC = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/app.js": ("app.js", "text/javascript"), "/simulator.mjs": ("simulator.mjs", "text/javascript"),
+          "/app.js": ("app.js", "text/javascript"), "/team-workspace.js": ("team-workspace.js", "text/javascript"),
+          "/simulator.mjs": ("simulator.mjs", "text/javascript"),
           "/match-engine.mjs": ("match-engine.mjs", "text/javascript"),
           "/match-scene.mjs": ("match-scene.mjs", "text/javascript"),
           "/assets/batter.webp": ("assets/batter.webp", "image/webp")}
@@ -53,6 +55,42 @@ def read_roster(text, engine):
         raise ValueError(" ".join(errors[:8]))
     if not rows:
         raise ValueError("The CSV contains no players.")
+    return rows
+
+
+def read_team_roster(players, engine, selection_date):
+    if not isinstance(players, list) or not 1 <= len(players) <= 60:
+        raise ValueError("A team needs 1 to 60 players.")
+    seen = set()
+    rows = []
+    flags = (*FIELDS[1:], "finisher", "death")
+    for player in players:
+        if not isinstance(player, dict):
+            raise ValueError("Invalid team player.")
+        player_id, name, rating = player.get("id"), player.get("name"), player.get("rating")
+        if (not isinstance(player_id, str) or player_id in seen or
+                (player_id not in engine.players and not re.fullmatch(r"team-[a-f0-9-]{36}", player_id))):
+            raise ValueError("Invalid or duplicate team player ID.")
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 60:
+            raise ValueError("Enter a player name of 1 to 60 characters.")
+        if rating is not None and (type(rating) is not int or not 0 <= rating <= 100):
+            raise ValueError("Enter a selection rating from 0 to 100.")
+        if any(type(player.get(key)) is not bool for key in flags):
+            raise ValueError("Invalid availability or role settings.")
+        records = player.get("logs")
+        if not isinstance(records, dict) or len(records) > 28:
+            raise ValueError("Send up to 28 daily log entries per player.")
+        logs = {}
+        for day, record in records.items():
+            day = date.fromisoformat(day)
+            if (not selection_date - timedelta(days=28) <= day < selection_date or day in logs or
+                    not isinstance(record, dict) or any(type(record.get(key)) is not int or
+                    not 0 <= record[key] <= 600 for key in ("match", "training"))):
+                raise ValueError("Use unique dates in the prior 28 days and 0 to 600 deliveries per category.")
+            logs[day] = record
+        seen.add(player_id)
+        rows.append(dict(id=player_id, name=name.strip(), rating=rating, logs=logs,
+                         **{key: player[key] for key in flags}))
     return rows
 
 
@@ -159,13 +197,22 @@ def make_app(engine):
                                   history=[dict(date=str(d), **engine.workload(player_id, d)) for d in days]))
             if method == "POST" and path in ("/api/roster", "/api/lineups"):
                 size = int(env.get("CONTENT_LENGTH") or 0)
-                if not 1 <= size <= 64_000:
-                    return reply({"error": "Submit a JSON request under 64 KB."}, "413 Payload Too Large")
+                if not 1 <= size <= 128_000:
+                    return reply({"error": "Submit a JSON request under 128 KB."}, "413 Payload Too Large")
                 payload = json.loads(env["wsgi.input"].read(size))
                 if not isinstance(payload, dict):
                     raise ValueError("Expected a JSON object.")
-                day = check_date(payload.get("date"))
-                roster = read_roster(payload.get("roster"), engine)
+                if "teamRoster" in payload:
+                    raw_day = payload.get("date")
+                    if not isinstance(raw_day, str):
+                        raise ValueError("Enter a valid selection date.")
+                    day = date.fromisoformat(raw_day)
+                    if not min_date <= day <= date(2100, 12, 31):
+                        raise ValueError("Selection date must be between 2026 and 2100.")
+                    roster = read_team_roster(payload["teamRoster"], engine, day)
+                else:
+                    day = check_date(payload.get("date"))
+                    roster = read_roster(payload.get("roster"), engine)
                 if path == "/api/roster":
                     return reply(roster_profiles(engine, day, roster))
                 quotas = payload.get("quotas")

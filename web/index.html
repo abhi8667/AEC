@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore cricket player roles, observed match workload, and tactical lineup options.">
   <title>Cricklytics | T20 Selection Lab</title>
-  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/style.css"><script src="/team-workspace.js" defer></script><script src="/app.js" defer></script>
   <script src="/simulator.mjs" type="module"></script>
 </head>
 <body>
@@ -16,6 +16,7 @@
     <nav aria-label="Main">
       <a href="#overview"><span class="nav-icon nav-overview" aria-hidden="true"></span>Overview</a>
       <a href="#builder"><span class="nav-icon nav-builder" aria-hidden="true"></span>Playing XI</a>
+      <a href="#team"><span class="nav-icon nav-builder" aria-hidden="true"></span>Team Workspace</a>
       <a href="#explorer"><span class="nav-icon nav-explorer" aria-hidden="true"></span>Archetypes</a>
       <a href="#workload"><span class="nav-icon nav-workload" aria-hidden="true"></span>Workload</a>
       <a href="#demo"><span class="nav-icon nav-demo" aria-hidden="true"></span>Guided demo</a>
@@ -66,7 +67,7 @@
   <section id="builder" class="view" aria-labelledby="builder-title" hidden>
     <div class="builder-head view-head">
       <div><h1 id="builder-title">Playing XI</h1><p>Choose your squad and see how bowling workload changes the XI.</p></div>
-      <a class="button" href="#demo">Open guided demo</a>
+      <a class="button" href="#team">Manage team workload</a>
     </div>
     <div class="panel squad-toolbar">
       <div id="squad-tiles" class="team-tiles" role="group" aria-label="IPL team presets"></div>
@@ -102,6 +103,74 @@
         </div>
       </div>
     </form>
+  </section>
+  <section id="team" class="view" aria-labelledby="team-title" hidden>
+    <header class="view-head"><h1 id="team-title">Team Workspace</h1>
+      <p>Manage your squad, log bowling workload and send the team to Playing XI.</p></header>
+    <div class="panel team-toolbar">
+      <label>Saved team<select id="team-current" disabled></select></label>
+      <label>Selection date<input id="team-date" type="date" min="2026-01-01" max="2100-12-31" required></label>
+      <button type="button" class="primary" id="team-use" disabled>Open in Playing XI</button>
+    </div>
+    <p id="team-message" class="meta" role="status">Loading workspace…</p>
+    <details class="panel" id="team-create" hidden>
+      <summary>Create a team</summary>
+      <form id="team-create-form" class="team-form">
+        <label>Team name<input id="team-new-name" maxlength="60" required placeholder="e.g. RVCE Cricket XI"></label>
+        <label>Start with<select id="team-template"><option value="">Empty roster</option></select></label>
+        <button type="submit">Create team</button>
+      </form>
+    </details>
+    <div class="team-grid" id="team-content" hidden>
+      <section class="panel">
+        <div class="team-roster-head"><h2>Squad profiles</h2><button type="button" id="team-add">Add player</button></div>
+        <label class="team-search">Find a player<input id="team-search" type="search" placeholder="Name or jersey number"></label>
+        <div id="team-roster" class="team-roster" aria-label="Squad profiles"></div>
+      </section>
+      <div class="team-profile-stack">
+        <section class="panel" aria-labelledby="team-profile-title">
+          <h2 id="team-profile-title">Player profile</h2>
+          <form id="team-profile" class="team-form">
+            <label>Player name<input id="team-player-name" required maxlength="60"></label>
+            <label>Jersey number<input id="team-jersey" type="number" min="0" max="999"></label>
+            <label>Selection rating (optional, 0–100)<input id="team-rating" type="number" min="0" max="100"></label>
+            <p class="meta">Without a rating, selection uses the archive score when available or zero for a new player.</p>
+            <fieldset class="team-role-options"><legend>Availability and roles</legend>
+              <label><input id="team-available" type="checkbox"> Available</label>
+              <label><input id="team-keeper" type="checkbox"> Wicketkeeper</label>
+              <label><input id="team-opener" type="checkbox"> Opener</label>
+              <label><input id="team-finisher" type="checkbox"> Finisher</label>
+              <label><input id="team-bowler" type="checkbox"> Bowling option</label>
+              <label><input id="team-death" type="checkbox"> Death bowler</label>
+            </fieldset>
+            <label>Coach notes<textarea id="team-notes" rows="2" maxlength="500"></textarea></label>
+            <button type="submit" class="primary">Save profile</button>
+          </form>
+        </section>
+        <section class="panel" id="team-log-panel" aria-labelledby="team-log-title" hidden>
+          <h2 id="team-log-title">Daily bowling log</h2>
+          <div id="team-workload-summary" aria-live="polite"></div>
+          <form id="team-log-form" class="team-form">
+            <div class="team-log-inputs">
+              <label>Log date<input id="team-log-date" type="date" required></label>
+              <label>Match deliveries<input id="team-match" type="number" min="0" max="600" required></label>
+              <label>Training deliveries<input id="team-training" type="number" min="0" max="600" required></label>
+            </div>
+            <div class="team-log-actions">
+              <button type="submit" class="primary">Save day</button>
+              <button type="button" id="team-rest">Log zero deliveries</button>
+              <button type="button" id="team-delete-day" hidden>Remove entry</button>
+            </div>
+          </form>
+          <details class="team-history"><summary>Log history</summary><div id="team-history"></div></details>
+          <details class="team-history"><summary>Complete a known 28-day window</summary>
+            <p class="meta">Use this only if the player bowled zero deliveries on every unlogged day in the 28 days before selection.</p>
+            <button type="button" id="team-fill-rest">Confirm unlogged days as zero</button>
+          </details>
+        </section>
+      </div>
+    </div>
+    <p class="meta">Saved in this browser. Match and training logs are kept separate from the public archive.</p>
   </section>
   <section id="simulator" class="view" aria-labelledby="sim-title" hidden>
     <header class="view-head">

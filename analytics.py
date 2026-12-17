@@ -25,6 +25,22 @@ def band(ratio):
     return "Amber" if ratio <= 1.5 else "Red"
 
 
+def team_workload(selection_date, logs):
+    """Count only explicitly logged team days, including confirmed rest days."""
+    start = selection_date - timedelta(days=28)
+    recent = selection_date - timedelta(days=7)
+    entries = {day: entry for day, entry in logs.items() if start <= day < selection_date}
+    acute = sum(entry["match"] + entry["training"] for day, entry in entries.items() if day >= recent)
+    covered = len(entries) == 28
+    chronic = sum(entry["match"] + entry["training"] for entry in entries.values()) / 4 if covered else None
+    ratio = acute / chronic if covered and chronic >= MIN_BASELINE else None
+    reason = ("Team log" if ratio is not None else
+              "Incomplete team log" if not covered else "Sparse bowling baseline")
+    return dict(acute=acute, chronic=chronic, ratio=ratio, band=band(ratio), covered=covered,
+                reason=reason, source="team", loggedDays=len(entries),
+                acuteDays=sum(day >= recent for day in entries))
+
+
 class Analytics:
     def __init__(self, snapshot):
         self.snapshot = snapshot
@@ -167,11 +183,20 @@ def roster_profiles(engine, selection_date, roster, *, recent_attempt_overrides=
     candidates = []
     for row in roster:
         player_id = row["id"]
-        profile = profiles.get(player_id, {"name": engine.players[player_id], "score": 0, "roles": []})
-        roles = profile["roles"]
-        candidate = dict(row, name=profile["name"], score=profile["score"], roles=roles, phases=profile.get("phases", []),
+        manual = "logs" in row
+        profile = profiles.get(player_id, {})
+        roles = profile.get("roles", [])
+        if manual:
+            roles = [r for r in roles if r not in ("Finisher", "Death bowler")]
+            roles += [label for key, label in (("finisher", "Finisher"), ("death", "Death bowler")) if row[key]]
+        display = {k: v for k, v in row.items() if k != "logs"}
+        workload = (team_workload(selection_date, row["logs"]) if manual
+                    else engine.workload(player_id, selection_date, recent_attempts=overrides.get(player_id)))
+        candidate = dict(display, name=row.get("name", profile.get("name", engine.players.get(player_id))),
+                         score=row["rating"] if manual and row["rating"] is not None else profile.get("score", 0),
+                         roles=roles, phases=profile.get("phases", []),
                          finisher="Finisher" in roles, death=row["bowler"] and "Death bowler" in roles,
-                         workload=engine.workload(player_id, selection_date, recent_attempts=overrides.get(player_id)))
+                         workload=workload)
         candidates.append(candidate)
     return candidates
 
