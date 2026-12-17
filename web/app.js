@@ -98,11 +98,11 @@ function metrics(entries) {
 }
 function showView() {
   const views = { overview: "Overview", builder: "Playing XI", explorer: "Archetypes",
-    workload: "Workload", demo: "Guided demo" };
+    workload: "Workload", demo: "Guided demo", simulator: "Match Simulator" };
   const route = location.hash.slice(1);
   const selected = Object.hasOwn(views, route) ? route : "builder";
   $("workspace-title").textContent = views[selected];
-  $("selection-date-control").hidden = selected === "demo";
+  $("selection-date-control").hidden = ["demo", "simulator"].includes(selected);
   for (const view of Object.keys(views)) {
     $(view).hidden = view !== selected;
     const link = document.querySelector('nav a[href="#' + view + '"]');
@@ -702,6 +702,8 @@ async function init() {
       $("quotas").append(wrapper);
     }
     setupSquads();
+    $("simulator").squads = config.squads;
+    $("simulator").dispatchEvent(new Event("squads-ready"));
     await chooseSquad(config.squads.find(team => team.id === "MI")?.id ?? config.squads[0]?.id ?? "example");
   } catch (error) { status(error.message, true); }
 }

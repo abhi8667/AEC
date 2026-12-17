@@ -13,7 +13,10 @@ from analytics import Analytics, QUOTAS, roster_profiles
 
 ROOT = Path(__file__).parent
 STATIC = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/app.js": ("app.js", "text/javascript"), "/assets/batter.webp": ("assets/batter.webp", "image/webp")}
+          "/app.js": ("app.js", "text/javascript"), "/simulator.mjs": ("simulator.mjs", "text/javascript"),
+          "/match-engine.mjs": ("match-engine.mjs", "text/javascript"),
+          "/match-scene.mjs": ("match-scene.mjs", "text/javascript"),
+          "/assets/batter.webp": ("assets/batter.webp", "image/webp")}
 FIELDS = ("id", "available", "keeper", "opener", "bowler")
 
 

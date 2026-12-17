@@ -365,3 +365,36 @@ input[type="search"] { font-size: .89rem; }
   #squad-metrics > div { border-radius:11px; }
   .changes { grid-template-columns:1fr; }
 }
+
+.sim-layout { display:grid; grid-template-columns:minmax(235px, 290px) minmax(0, 1fr); gap:16px; align-items:start; }
+.sim-settings { display:grid; gap:12px; }
+.sim-settings h2, .sim-settings p { margin:0; }
+.sim-settings label { font-size:.82rem; }
+.sim-settings select { width:100%; }
+.sim-settings details { font-size:.8rem; }
+.sim-settings details p { margin-top:8px; }
+.sim-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.sim-stage { min-width:0; display:grid; gap:12px; }
+.sim-stadium { position:relative; overflow:hidden; border-radius:18px; background:#10243a; color:#fff; box-shadow:0 6px 22px #0e293a26; }
+#sim-canvas { width:100%; height:auto; display:block; aspect-ratio:1000 / 565; }
+.sim-score, .sim-actors { background:#101d32ef; color:#fff; border:1px solid #c7e4ff55; border-radius:10px; padding:8px 11px; line-height:1.25; }
+.sim-score { position:absolute; top:12px; left:12px; display:grid; font-size:.82rem; font-variant-numeric:tabular-nums; }
+.sim-score strong { font-size:clamp(1rem,2.3vw,1.55rem); }
+.sim-score span { color:#d1e3ef; margin-top:3px; }
+.sim-actors { position:absolute; bottom:10px; left:10px; right:auto; max-width:calc(100% - 20px); display:flex; flex-wrap:wrap; gap:4px 7px; align-items:baseline; font-size:.79rem; font-weight:650; }
+.sim-actors small { color:#bad4e5; }
+.sim-match p { margin:0 0 10px; }
+#sim-status { font-weight:700; }
+.sim-controls { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; }
+.sim-controls button { padding:7px 11px; min-height:36px; }
+#sim-play { background:#0c626b; color:white; }
+#sim-summary { display:flex; flex-wrap:wrap; gap:8px 18px; margin-block:12px; color:#145660; font-weight:650; font-size:.86rem; }
+#sim-summary p { margin:0; }
+.sim-feed { list-style:none; padding:0; margin:0; }
+.sim-feed li { display:grid; grid-template-columns:5.4em 1fr auto; gap:8px; align-items:center; border-top:1px solid var(--line); padding:7px 0; font-size:.8rem; }
+.sim-over { color:var(--muted); font-variant-numeric:tabular-nums; }
+.sim-event { background:#ecf1f5; border-radius:20px; color:#193e52; padding:3px 8px; white-space:nowrap; }
+.sim-event.wicket { color:#8d2a3c; background:#fce8ed; }
+.sim-event.boundary { color:#125848; background:#e0f4ea; }
+@media(max-width:1020px) { .sim-layout { grid-template-columns:1fr; } }
+@media(max-width:720px) { .sidebar nav { grid-template-columns:repeat(3, minmax(0,1fr)); } }

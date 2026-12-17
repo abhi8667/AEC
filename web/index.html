@@ -5,6 +5,7 @@
   <meta name="description" content="Explore cricket player roles, observed match workload, and tactical lineup options.">
   <title>Cricklytics | T20 Selection Lab</title>
   <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+  <script src="/simulator.mjs" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,6 +19,7 @@
       <a href="#explorer"><span class="nav-icon nav-explorer" aria-hidden="true"></span>Archetypes</a>
       <a href="#workload"><span class="nav-icon nav-workload" aria-hidden="true"></span>Workload</a>
       <a href="#demo"><span class="nav-icon nav-demo" aria-hidden="true"></span>Guided demo</a>
+      <a href="#simulator"><span class="nav-icon nav-demo" aria-hidden="true"></span>Match Simulator</a>
     </nav>
   </aside>
   <div class="workspace-body">
@@ -99,6 +101,65 @@
         </div>
       </div>
     </form>
+  </section>
+  <section id="simulator" class="view" aria-labelledby="sim-title" hidden>
+    <header class="view-head">
+      <h1 id="sim-title">Match Simulator</h1>
+      <p>Pick two archived IPL squads and see how the conditions shape a ball-by-ball match.</p>
+    </header>
+    <div class="sim-layout">
+      <form id="sim-form" class="panel sim-settings">
+        <h2>Match setup</h2>
+        <label>Home team<select id="sim-home" required></select></label>
+        <label>Away team<select id="sim-away" required></select></label>
+        <div class="sim-options">
+          <label>Pitch<select id="sim-pitch">
+            <option value="balanced">Balanced</option><option value="flat">Flat</option>
+            <option value="green">Green</option><option value="dry">Dry</option>
+          </select></label>
+          <label>Weather<select id="sim-weather">
+            <option value="clear">Clear</option><option value="cloud">Overcast</option>
+            <option value="dew">Evening dew</option>
+          </select></label>
+        </div>
+        <div class="sim-options">
+          <label>Overs per side<select id="sim-overs">
+            <option value="5">5 overs</option><option value="10">10 overs</option>
+            <option value="20">20 overs (T20)</option>
+          </select></label>
+          <label>Bat first<select id="sim-first">
+            <option value="home">Home team</option><option value="away">Away team</option>
+          </select></label>
+        </div>
+        <label>Lineup policy<select id="sim-policy">
+          <option value="workloadAware">Workload-aware XI</option>
+          <option value="performanceOnly">Performance-only XI</option>
+        </select></label>
+        <p class="meta" id="sim-conditions"></p>
+        <button type="submit" class="primary" id="sim-start" disabled>Start match</button>
+        <details><summary>How the simulation works</summary>
+          <p class="meta">Player phase statistics adjust the chances of runs and wickets. Pitch, weather and chase pressure also change those chances. Five players rotate through the overs. If an XI has fewer than five designated bowlers, other players in that XI fill the gaps. Outcomes are illustrative and use preset assumptions.</p>
+        </details>
+      </form>
+      <div class="sim-stage">
+        <div class="sim-stadium">
+          <canvas id="sim-canvas" role="img" aria-label="Animated 3D view of the batter and bowler"></canvas>
+          <div id="sim-score" class="sim-score">Ready to play</div>
+          <div id="sim-actors" class="sim-actors" hidden></div>
+        </div>
+        <section class="panel sim-match" aria-label="Match scorecard">
+          <p id="sim-status" role="status">Loading the archived squads…</p>
+          <div class="sim-controls" hidden>
+            <button type="button" id="sim-play">Play</button>
+            <button type="button" id="sim-next">Next ball</button>
+            <button type="button" id="sim-finish">Simulate to result</button>
+            <button type="button" id="sim-replay">Replay</button>
+          </div>
+          <div id="sim-summary" hidden></div>
+          <ol id="sim-feed" class="sim-feed" aria-label="Latest deliveries"></ol>
+        </section>
+      </div>
+    </div>
   </section>
   <section id="demo" class="view" aria-labelledby="demo-title" hidden>
     <div class="view-head">
