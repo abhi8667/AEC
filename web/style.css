@@ -388,8 +388,6 @@ input[type="search"] { font-size: .89rem; }
 .sim-controls { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; }
 .sim-controls button { padding:7px 11px; min-height:36px; }
 #sim-play { background:#0c626b; color:white; }
-#sim-summary { display:flex; flex-wrap:wrap; gap:8px 18px; margin-block:12px; color:#145660; font-weight:650; font-size:.86rem; }
-#sim-summary p { margin:0; }
 .sim-feed { list-style:none; padding:0; margin:0; }
 .sim-feed li { display:grid; grid-template-columns:5.4em 1fr auto; gap:8px; align-items:center; border-top:1px solid var(--line); padding:7px 0; font-size:.8rem; }
 .sim-over { color:var(--muted); font-variant-numeric:tabular-nums; }

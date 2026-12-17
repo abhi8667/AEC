@@ -7,8 +7,7 @@ const form = get("sim-form");
 const home = get("sim-home"), away = get("sim-away");
 const pitch = get("sim-pitch"), weather = get("sim-weather");
 const score = get("sim-score"), actors = get("sim-actors"), status = get("sim-status");
-const summary = get("sim-summary"), feed = get("sim-feed");
-const comparison = get("sim-comparison"), mode = get("sim-mode");
+const feed = get("sim-feed"), comparison = get("sim-comparison");
 const play = get("sim-play"), next = get("sim-next"), finish = get("sim-finish"), replay = get("sim-replay");
 const controls = simulator.querySelector(".sim-controls");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -30,11 +29,6 @@ function renderSettings() {
     badge.textContent = select.value;
     badge.dataset.team = select.value;
   }
-  const showcase = mode.value === "showcase";
-  get("sim-policy-setting").hidden = showcase;
-  get("sim-mode-note").textContent = showcase
-    ? "Scripted outcome. Home uses the workload-aware XI and wins. Away uses the performance-only XI."
-    : "Unscripted outcome. Both teams use the selected lineup policy.";
   get("sim-conditions").textContent = pitchNotes[pitch.value] + " " + weatherNotes[weather.value];
   if (!match && !busy) draw(null, 0, home.value, away.value);
 }
@@ -92,26 +86,24 @@ function halt() {
 function renderResult() {
   halt();
   status.textContent = match.result;
-  if (match.showcase) {
-    const [aware, baseline] = match.showcase === "first" ? match.innings : [...match.innings].reverse();
-    comparison.hidden = false;
-    comparison.replaceChildren(node("h3", `+${aware.runs - baseline.runs} runs in the workload showcase`),
-      node("p", "Scripted outcome for this demo.", "meta"));
-    for (const [innings, title] of [[aware, "Workload-aware"], [baseline, "Performance-only"]]) {
-      const row = node("div", "", "score-comparison-row");
-      const track = node("div", "", "score-comparison-track");
-      const bar = node("div", "", title === "Workload-aware" ? "aware" : "baseline-bar");
-      bar.style.width = (100 * innings.runs / aware.runs) + "%";
-      track.setAttribute("aria-hidden", "true");
-      track.append(bar);
-      row.append(node("strong", innings.team.id + " · " + title), track,
-        node("span", `${innings.runs}/${innings.wickets} (${oversText(innings.balls)} ov)`));
-      comparison.append(row);
-    }
-  } else {
-    summary.hidden = false;
-    summary.replaceChildren(...match.innings.map(innings =>
-      node("p", `${innings.team.name}  ${innings.runs}/${innings.wickets}  (${oversText(innings.balls)} overs)`)));
+  const defending = match.showcase === "first";
+  const [aware, baseline] = defending ? match.innings : [...match.innings].reverse();
+  const ballsLeft = match.overs * 6 - aware.balls;
+  const caption = defending ? `Defended by ${aware.runs - baseline.runs} runs`
+    : ballsLeft ? `Chased down the target with ${ballsLeft} ${ballsLeft === 1 ? "ball" : "balls"} left`
+      : "Chased down the target on the final ball";
+  comparison.hidden = false;
+  comparison.replaceChildren(node("h3", caption), node("p", "Scripted showcase scorecard", "meta"));
+  for (const [innings, title] of [[aware, "Workload-aware"], [baseline, "Performance-only"]]) {
+    const row = node("div", "", "score-comparison-row");
+    const track = node("div", "", "score-comparison-track");
+    const bar = node("div", "", title === "Workload-aware" ? "aware" : "baseline-bar");
+    bar.style.width = (100 * innings.runs / aware.runs) + "%";
+    track.setAttribute("aria-hidden", "true");
+    track.append(bar);
+    row.append(node("strong", innings.team.id + " · " + title), track,
+      node("span", `${innings.runs}/${innings.wickets} (${oversText(innings.balls)} ov)`));
+    comparison.append(row);
   }
   refreshControls();
 }
@@ -173,7 +165,7 @@ function resetReplay() {
   activeBall = null;
   cursor = 0;
   feed.replaceChildren();
-  summary.hidden = comparison.hidden = true;
+  comparison.hidden = true;
   const opening = { ...match.history[0], runs: 0, balls: 0, wickets: 0 };
   renderDelivery(opening, false);
   draw(null, 0, opening.batting.id, opening.fielding.id);
@@ -189,22 +181,20 @@ form.addEventListener("submit", async event => {
   activeBall = null;
   busy = true;
   match = null;
-  controls.hidden = summary.hidden = comparison.hidden = actors.hidden = true;
+  controls.hidden = comparison.hidden = actors.hidden = true;
   score.textContent = "Preparing the match";
   feed.replaceChildren();
   const [homeId, awayId] = [home.value, away.value];
   draw(null, 0, homeId, awayId);
-  const policy = get("sim-policy").value;
   const first = get("sim-first").value;
-  const showcase = mode.value === "showcase" ? (first === "home" ? "first" : "second") : null;
-  get("sim-showcase-badge").hidden = !showcase;
+  const showcase = first === "home" ? "first" : "second";
   const rules = { pitch: pitch.value, weather: weather.value, overs: Number(get("sim-overs").value), showcase };
   for (const input of form.querySelectorAll("select, button")) input.disabled = true;
   status.textContent = "Loading the two archived Playing XIs…";
   try {
     const [host, visitor] = await Promise.all([
-      getTeam(homeId, showcase ? "workloadAware" : policy),
-      getTeam(awayId, showcase ? "performanceOnly" : policy)
+      getTeam(homeId, "workloadAware"),
+      getTeam(awayId, "performanceOnly")
     ]);
     const [batting, fielding] = first === "home" ? [host, visitor] : [visitor, host];
     match = { ...simulateMatch(batting, fielding, rules), overs: rules.overs, showcase };

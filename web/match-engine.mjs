@@ -51,6 +51,8 @@ export function oversText(balls) {
 
 export function simulateMatch(first, second, rules, random = Math.random) {
   const totalBalls = rules.overs * 6;
+  // In the scripted defense, choose a new minimum margin for each match.
+  const cushion = rules.showcase === "first" ? 2 + Math.floor(random() * 11) : 0;
   const history = [];
   const innings = [];
   for (const [index, batting, fielding] of [[0, first, second], [1, second, first]]) {
@@ -68,8 +70,9 @@ export function simulateMatch(first, second, rules, random = Math.random) {
       const bowler = bowlers[over % bowlers.length];
       // At most one simulated wide can precede a legal ball.
       const wide = extras === 0 && random() < .035;
-      let outcome = wide ? "Wd" : weightedOutcome(deliveryWeights(batter, bowler, phase, rules, index === 1,
-        (limit - runs) * 6 / (totalBalls - balls)), random);
+      const weights = deliveryWeights(batter, bowler, phase, rules, index === 1,
+        (limit - runs) * 6 / (totalBalls - balls));
+      let outcome = wide ? "Wd" : weightedOutcome(weights, random);
       const deliveryRuns = outcome === "Wd" ? 1 : outcome === "W" ? 0 : outcome;
       if (rules.showcase === "second" && index === 0 && runs + deliveryRuns >= totalBalls * 6) {
         outcome = 0;
@@ -80,14 +83,19 @@ export function simulateMatch(first, second, rules, random = Math.random) {
           const minimum = limit - runs - 6 * (totalBalls - balls - 1);
           if (outcome !== "Wd" && deliveryRuns < minimum) outcome = 6;
           if (wickets === 9 && outcome === "W") outcome = 0;
-        } else if (runs + deliveryRuns >= limit - 1) {
-          // Leave the chase at least one run short in this scripted scenario.
-          outcome = outcome === "W" ? "W" : 0;
+          if (typeof outcome === "number" && runs + outcome >= limit) {
+            const winningShots = weights.filter(([value]) => typeof value === "number" && runs + value >= limit);
+            outcome = weightedOutcome(winningShots, random);
+          }
+        } else if (runs + deliveryRuns > limit - 1 - cushion) {
+          const allowed = weights.filter(([value]) => value === "W" || runs + value <= limit - 1 - cushion);
+          outcome = weightedOutcome(allowed, random);
         }
       }
-      if (rules.showcase === "first" && index === 0 && runs === 0 &&
-          (balls === totalBalls - 1 || (wickets === 9 && outcome === "W")) && outcome !== "Wd") {
-        outcome = 1;
+      if (rules.showcase === "first" && index === 0 && runs < cushion) {
+        const minimum = cushion - runs - 6 * (totalBalls - balls - 1);
+        if (outcome !== "Wd" && deliveryRuns < minimum) outcome = 6;
+        if (wickets === 9 && outcome === "W") outcome = 0;
       }
       if (outcome === "Wd") { runs++; extras = 1; }
       else {
@@ -101,7 +109,7 @@ export function simulateMatch(first, second, rules, random = Math.random) {
         if (balls % 6 === 0) [striker, partner] = [partner, striker];
       }
       history.push({ index, batting, fielding, batter, bowler, outcome, runs, wickets, balls,
-        target: index ? limit : null, label: wide ? `${oversText(balls)} + wide` : oversText(balls) });
+        target: index ? limit : null, label: outcome === "Wd" ? `${oversText(balls)} + wide` : oversText(balls) });
     }
     innings.push({ team: batting, runs, wickets, balls });
   }

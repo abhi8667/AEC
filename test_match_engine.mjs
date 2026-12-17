@@ -24,12 +24,29 @@ test("showcase guarantees a higher run total for either workload-aware batting o
           for (const random of rolls) {
             const match = simulateMatch(team("Home"), team("Away"), { overs, pitch, weather, showcase }, random);
             assert.ok(match.innings[winner].runs > match.innings[1 - winner].runs);
+            if (showcase === "first") assert.ok(match.innings[0].runs - match.innings[1].runs >= 2);
             assert.ok(match.innings.every(innings => innings.balls <= overs * 6 && innings.wickets <= 10));
           }
         }
       }
     }
   }
+});
+
+test("repeated showcase fixtures produce different run margins and chase finishes", () => {
+  const first = team("First"), second = team("Second");
+  const rules = { overs: 5, pitch: "balanced", weather: "clear" };
+  const margins = new Set();
+  const finishes = new Set();
+  for (let seed = 1; seed <= 30; seed++) {
+    const defense = simulateMatch(first, second, { ...rules, showcase: "first" }, seededRandom(seed));
+    margins.add(defense.innings[0].runs - defense.innings[1].runs);
+    const chase = simulateMatch(first, second, { ...rules, showcase: "second" }, seededRandom(seed));
+    assert.match(chase.result, /Second win by \d+ wickets?/);
+    finishes.add(`${chase.innings[1].wickets} wickets, ${chase.innings[1].balls} balls`);
+  }
+  assert.ok(margins.size >= 3);
+  assert.ok(finishes.size >= 3);
 });
 
 test("open simulation can still end in a tie", () => {
