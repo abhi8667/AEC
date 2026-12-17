@@ -1,0 +1,1566 @@
+[
+  {
+    "id": "CSK",
+    "name": "Chennai Super Kings",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "fcc21ace",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "b2b4f545",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "4d7f517e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "844e79d1",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "cc61ee8f",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "59559bc2",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "a2f46292",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "7b679de5",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "e84ac20c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "a90e53ec",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      },
+      {
+        "id": "765a4731",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "efc04be7",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e148e6bd",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2ed569a0",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "45a43fe2",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "dee07622",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "a4e37e47",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "83c3e8e3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "f088b960",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "a4cc73aa",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "cf59b3f0",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 0,
+      "death": 1,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "DC",
+    "name": "Delhi Capitals",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "2e171977",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "ad3b6e95",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "84d9c311",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "7c3c0337",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "d67d5f00",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "68c56d09",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "944533a5",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "b17e2f24",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "8d2c70ad",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "f834dcfc",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "fb5f69e4",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "3fb19989",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2cffab74",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "fb2d1dda",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "8ee36b18",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "327b58d3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "926c7443",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "f89d3b11",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "ce794613",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "85b3fab2",
+        "available": true,
+        "keeper": true,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "51ec3919",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "5ffc0565",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "GT",
+    "name": "Gujarat Titans",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "12314277",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "50c09020",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "d5130a30",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "9a46c4e5",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "99b75528",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "0f721006",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "fa2f1dde",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e62dd25d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "57ca01b3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "85e0cf10",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "7dcb9bc9",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "025c4400",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2f49c897",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "3cea23da",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "c7a995d3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "39a2dfa8",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "5f547c8b",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "b4b99816",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "f19ccfad",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 4
+    }
+  },
+  {
+    "id": "KKR",
+    "name": "Kolkata Knight Riders",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "d7017798",
+        "available": true,
+        "keeper": true,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "29e95537",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "e4cdf230",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "449f4e3c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "eaa76d3c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "5b7ab5a9",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "bf74b130",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "5d2eea49",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "64839cb3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "93b4fc78",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "21d4e29b",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "650d5e49",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "0a509d6b",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "be24ead0",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "9d430b40",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      },
+      {
+        "id": "11061889",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "f12fe2a1",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "4663bd23",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "7c3b3b78",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "LSG",
+    "name": "Lucknow Super Giants",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "872b03f7",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      },
+      {
+        "id": "acdc62f5",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2d140b79",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "6a26221c",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      },
+      {
+        "id": "8e514b4c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "b483905d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "d8d67045",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "44aac2f0",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "eef2536f",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "13fc5c6d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e5437608",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "ebcfef83",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "989889ff",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "cf0ccafa",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "1c84109e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "b1ad996b",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "3d8feaf8",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "8cf9814c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "c33d8116",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "3241e3fd",
+        "available": true,
+        "keeper": true,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "80b2fb19",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "919a3be2",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "f9e6e7ef",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "MI",
+    "name": "Mumbai Indians",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "9ca68676",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "d45c29b1",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "172dff15",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "23eeb873",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "9e6032fa",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "dbe50b21",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "462411b3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e48a4814",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "a9fd84fb",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e4a0deae",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2b801189",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "fffa744b",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "372455c4",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "bafd0398",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "ba6b2f91",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e66732f8",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "740742ef",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "5b615e7c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "271f83cd",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "d014d5ac",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "1abb78f8",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "a818c1be",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "b0482a1d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "9caf69a1",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "PBKS",
+    "name": "Punjab Kings",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "244048f6",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "8f6dd463",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "e1b9f3a9",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "fe366f34",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "c05edf8e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2f9d0389",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "81c36ee9",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "d9273ee7",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "d1a60072",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "9418198b",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "b5797845",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "85ec8e33",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "26989d80",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "970ddd24",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "54e52590",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "0494fa6e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "3b53243a",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "57ee1fde",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "4b31f3a3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "RR",
+    "name": "Rajasthan Royals",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "350bb1b1",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "133bbd61",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "f0af99a7",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "bcf325d2",
+        "available": true,
+        "keeper": true,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "5574750c",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "60aa2db3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "3ff033bb",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "465aa633",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "04a418e8",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "fe93fd9d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "df064e1a",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "548516a6",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "6b2ff18f",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "48a1d7b7",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "92500ad5",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "ce820073",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "46a9bea1",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "470f446b",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "6c19c6e5",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "02dfebbe",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "RCB",
+    "name": "Royal Challengers Bengaluru",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "82c10dac",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2e81a32d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "2c25d4f5",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "dadbdb68",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "3c55c703",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "800d2d97",
+        "available": true,
+        "keeper": true,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "03806cf8",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "5b8c830e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "3d284ca3",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "c5aef772",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "c740ea83",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "b8527c3d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "9440ef41",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "f1f99156",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "ba607b88",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "a24be938",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": false
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  },
+  {
+    "id": "SRH",
+    "name": "Sunrisers Hyderabad",
+    "date": "2026-06-01",
+    "season": "2026",
+    "roster": [
+      {
+        "id": "f29185a1",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      },
+      {
+        "id": "a3b0600d",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "de7d833e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "6c79c098",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "5750bcb4",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "235c2bb6",
+        "available": true,
+        "keeper": true,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "f986ca1a",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "25228673",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "752f7486",
+        "available": true,
+        "keeper": true,
+        "opener": true,
+        "bowler": false
+      },
+      {
+        "id": "1e66c162",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "50c6bc2b",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "aad0c365",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "ded9240e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "ece7b6b3",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "c1e53c3f",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "d7423da1",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": false
+      },
+      {
+        "id": "280fff14",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "7b44eb3e",
+        "available": true,
+        "keeper": false,
+        "opener": false,
+        "bowler": true
+      },
+      {
+        "id": "12b610c2",
+        "available": true,
+        "keeper": false,
+        "opener": true,
+        "bowler": true
+      }
+    ],
+    "quotas": {
+      "keeper": 1,
+      "opener": 2,
+      "finisher": 1,
+      "death": 2,
+      "bowler": 5
+    }
+  }
+]

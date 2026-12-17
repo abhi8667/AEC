@@ -21,9 +21,13 @@ Use Python 3.10 or newer. From this directory, run:
 python3 server.py
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The included snapshot supplies 591 matches and the example roster. On the XI Builder, generate lineups to compare the two policies. Use the Archetype Explorer to look up the registry IDs needed to create a custom roster. The site runs without installing Python or JavaScript packages.
+Open [http://localhost:8000](http://localhost:8000) to use the selection workspace. Pick an archived IPL squad, check player availability and role eligibility, and generate the recommended XI. The original example roster and optional CSV import are under the roster tools. The site runs without installing Python or JavaScript packages.
 
-Open the guided demo at [http://localhost:8000/#demo](http://localhost:8000/#demo). It uses the fixed archive date from the example roster. The regular explorer, monitor, and XI Builder continue to use the date picker.
+Open the guided demo at [http://localhost:8000/#demo](http://localhost:8000/#demo). The walkthrough uses a fixed archive date from its example roster. Its team picker opens the chosen squad in the selection workspace.
+
+The ten squad presets use player appearances in the archived 2026 IPL season. The preset date is the day after the final archived match. The tactical criteria are suggested minimums based on eligible roles in the preset and can be edited. Generate the same presets with `python3 prepare_squads.py /path/to/ipl_json.zip` after rebuilding the snapshot.
+
+Player photos are local WebP crops of credited Wikimedia Commons files. `data/portraits.json` and the website footer list each original, author, and license. The cropped photos retain their source licenses. Players without a bundled photo use their initials.
 
 `data/example-roster.csv` is the example roster used in the browser. The CSV requires these columns:
 

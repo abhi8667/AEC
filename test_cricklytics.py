@@ -117,6 +117,30 @@ class CricklyticsTests(unittest.TestCase):
         self.assertIn(player_id, [p["id"] for p in lighter["lineups"]["workloadAware"]["players"]])
         self.assertEqual(scenario()[1], recorded)
 
+    def test_archived_squads_produce_valid_lineups_and_serve_credited_photos(self):
+        engine = load_engine()
+        app = make_app(engine)
+
+        def get(path):
+            response = []
+            body = b"".join(app(dict(REQUEST_METHOD="GET", PATH_INFO=path, QUERY_STRING=""),
+                                lambda status, headers: response.append((status, dict(headers)))))
+            status, headers = response[0]
+            return status, headers, body
+
+        config = json.loads(get("/api/config")[2])
+        self.assertEqual(len(config["squads"]), 10)
+        for team in config["squads"]:
+            with self.subTest(team=team["id"]):
+                result = build_lineups(engine, date.fromisoformat(team["date"]), team["roster"], team["quotas"])
+                self.assertEqual(len(result["workloadAware"]["players"]), 11)
+                self.assertEqual(len(result["performanceOnly"]["players"]), 11)
+        self.assertGreaterEqual(len(config["portraits"]), 20)
+        for player_id, credit in config["portraits"].items():
+            status, headers, body = get(f"/assets/players/{player_id}.webp")
+            self.assertEqual((status, headers["Content-Type"], body[8:12]), ("200 OK", "image/webp", b"WEBP"))
+            self.assertTrue(credit["author"] and credit["license"] and credit["source"])
+
 
 if __name__ == "__main__":
     unittest.main()

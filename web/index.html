@@ -8,49 +8,42 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="shell toolbar">
-  <a class="brand" href="#overview"><span class="mark" aria-hidden="true"></span>Cricklytics</a>
-  <nav aria-label="Main"><a href="#explorer">Archetypes</a><a href="#workload">Workload</a><a href="#builder">XI Builder</a><a href="#demo">Guided demo</a></nav>
-  <label id="selection-date-control" class="date-label">Selection date <input id="date" type="date" required></label>
-</div></header>
+<div class="workspace">
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="mark" aria-hidden="true"></span>Cricklytics</a>
+    <p class="navigation-label">Selection workspace</p>
+    <nav aria-label="Main">
+      <a href="#overview"><span class="nav-icon nav-overview" aria-hidden="true"></span>Overview</a>
+      <a href="#builder"><span class="nav-icon nav-builder" aria-hidden="true"></span>Playing XI</a>
+      <a href="#explorer"><span class="nav-icon nav-explorer" aria-hidden="true"></span>Archetypes</a>
+      <a href="#workload"><span class="nav-icon nav-workload" aria-hidden="true"></span>Workload</a>
+      <a href="#demo"><span class="nav-icon nav-demo" aria-hidden="true"></span>Guided demo</a>
+    </nav>
+  </aside>
+  <div class="workspace-body">
+    <header class="workspace-header">
+      <div class="breadcrumb"><span>Cricket operations</span><span aria-hidden="true">/</span><strong id="workspace-title">Playing XI</strong></div>
+      <label id="selection-date-control" class="date-label">Selection date <input id="date" type="date" required></label>
+    </header>
 <main id="main" class="shell">
-  <div id="overview">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true"></span>T20 SELECTION LAB</p>
-        <h1 id="hero-title">Build a<br><em>balanced XI.</em></h1>
-        <p class="intro">Find the right player roles, track recent bowling workload, and select an XI that meets your tactical quotas.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#demo">Try the guided demo</a>
-          <a class="button secondary" href="#builder">Build a lineup</a>
-        </div>
-        <dl class="dataset">
-          <div><dt>Archived matches</dt><dd id="matches">—</dd></div>
-          <div><dt>Players</dt><dd id="player-total">—</dd></div>
-          <div><dt>Competitions</dt><dd id="competitions">—</dd></div>
-        </dl>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <span class="stadium"></span>
-        <span class="crease"></span>
-        <img class="batter" src="/assets/batter.webp" alt="" width="800" height="1200" fetchpriority="high">
-      </div>
-    </section>
-    <div class="workflow" aria-label="Selection tools">
-      <a class="workflow-card" href="#explorer">
-        <span class="module-icon roles-icon" aria-hidden="true"></span>
-        <span><strong>Player archetypes</strong><small>K-means and 5-nearest neighbors</small></span>
-      </a>
-      <a class="workflow-card" href="#workload">
-        <span class="module-icon workload-icon" aria-hidden="true"></span>
-        <span><strong>Workload monitor</strong><small>7-day and 28-day bowling exposure</small></span>
-      </a>
-      <a class="workflow-card" href="#builder">
-        <span class="module-icon lineup-icon" aria-hidden="true"></span>
-        <span><strong>Playing XI builder</strong><small>Tactical quotas and workload flags</small></span>
-      </a>
+  <section id="overview" class="view" aria-labelledby="hero-title" hidden>
+    <div class="view-head"><h1 id="hero-title">Selection overview</h1><p>Review player roles, recent workload, and the options available for your next XI.</p></div>
+    <dl class="overview-metrics">
+      <div><dt>Archived matches</dt><dd id="matches">—</dd></div>
+      <div><dt>Players in the archive</dt><dd id="player-total">—</dd></div>
+      <div><dt>Competitions</dt><dd id="competitions">—</dd></div>
+    </dl>
+    <div class="overview-feature">
+      <div><h2>Start with a squad</h2><p>Open an archived IPL squad, mark players available, and compare the two recommended lineups.</p><a class="button primary" href="#builder">Open Playing XI</a>
+      <a class="button" href="#demo">Try the guided demo</a></div>
+      <div class="hero-art" aria-hidden="true"><span class="stadium"></span><span class="crease"></span><img class="batter" src="/assets/batter.webp" alt="" width="800" height="1200"></div>
     </div>
-  </div>
+    <div class="workflow" aria-label="Selection tools">
+      <a class="workflow-card" href="#explorer"><span class="module-icon roles-icon" aria-hidden="true"></span><span><strong>Player archetypes</strong><small>Review roles and phase statistics</small></span></a>
+      <a class="workflow-card" href="#workload"><span class="module-icon workload-icon" aria-hidden="true"></span><span><strong>Workload monitor</strong><small>Check recent bowling exposure</small></span></a>
+      <a class="workflow-card" href="#builder"><span class="module-icon lineup-icon" aria-hidden="true"></span><span><strong>Playing XI</strong><small>Compare lineups and preview replacements</small></span></a>
+    </div>
+  </section>
   <p id="status" class="status" role="status" aria-live="polite"></p>
   <section id="explorer" class="view" aria-labelledby="explorer-title">
     <div class="view-head"><h2 id="explorer-title">Archetype Explorer</h2><p>Find role fits across the powerplay, middle overs, and death overs.</p></div>
@@ -69,20 +62,53 @@
     <div class="panel"><form id="lookup" class="filters"><label>Player name or registry ID<input id="work-player" type="search" list="names" required placeholder="Search the player registry"></label><datalist id="names"></datalist><button class="primary" type="submit">View workload</button></form><div id="work-result"><p>Select a player to inspect their observed workload.</p></div></div>
   </section>
   <section id="builder" class="view" aria-labelledby="builder-title" hidden>
-    <div class="view-head"><h2 id="builder-title">Playing XI Builder</h2><p>Compare the performance-only and workload-aware XIs using the same tactical quotas.</p></div>
-    <div class="grid builder-grid"><form id="lineup-form" class="panel">
-      <h3>Candidate roster</h3><p class="meta">Use Cricsheet registry IDs and true or false for availability and eligibility.</p>
-      <div class="actions"><button type="button" id="sample">Load example roster</button><label class="file">Upload CSV<input id="upload" type="file" accept=".csv,text/csv"></label></div>
-      <label for="roster">Roster CSV</label><textarea id="roster" required rows="7" spellcheck="false" placeholder="id,available,keeper,opener,bowler"></textarea>
-      <fieldset><legend>Minimum tactical coverage</legend><div class="quota-grid" id="quotas"></div></fieldset>
-      <button type="submit" class="primary" id="calculate">Generate lineups</button>
-    </form><div class="panel" id="lineup-result" aria-live="polite"><h3>Lineup comparison</h3><p>Generate lineups to see selections, coverage, and eligible swaps.</p></div></div>
+    <div class="builder-head view-head">
+      <div><h1 id="builder-title">Playing XI</h1><p>Choose a squad, confirm availability, and compare the recommended lineups.</p></div>
+      <a class="button" href="#demo">Open guided demo</a>
+    </div>
+    <div class="panel squad-toolbar">
+      <div><label for="squad-select">Squad</label><select id="squad-select" disabled></select></div>
+      <span id="squad-description" class="meta"></span>
+    </div>
+    <div id="squad-metrics" class="overview-metrics" aria-live="polite"></div>
+    <form id="lineup-form">
+      <div class="builder-grid">
+        <section class="panel roster-panel" aria-labelledby="roster-title">
+          <div class="roster-head"><div><h2 id="roster-title">Squad players</h2><p class="meta">Tick players who are available for selection.</p></div>
+            <label class="roster-search">Find in squad<input type="search" id="squad-search" placeholder="Search players"></label></div>
+          <p id="roster-message" class="meta" role="status">Loading squad…</p>
+          <div id="squad-list" class="scroll" tabindex="0" aria-label="Squad players and availability"></div>
+          <details class="squad-tools">
+            <summary>Add a player or import a roster</summary>
+            <div class="actions">
+              <label class="add-player">Player name or registry ID<input id="squad-add" list="names" placeholder="Search the archive"></label>
+              <button id="squad-add-button" type="button">Add player</button>
+              <label class="file">Upload roster CSV<input id="upload" type="file" accept=".csv,text/csv"></label>
+            </div>
+            <button type="button" id="sample">Load the guided-demo roster</button>
+          </details>
+        </section>
+        <div class="selection-stack">
+          <section class="panel selection-controls" aria-labelledby="criteria-title">
+            <h2 id="criteria-title">Selection criteria</h2>
+            <p class="meta">Set minimum role coverage for an XI of 11.</p>
+            <fieldset><legend class="visually-hidden">Minimum tactical coverage</legend><div class="quota-grid" id="quotas"></div></fieldset>
+            <button type="submit" class="primary" id="calculate" disabled>Generate lineups</button>
+          </section>
+          <section class="panel" id="lineup-result" aria-live="polite"><h2>Recommended XI</h2><p class="meta">Generate lineups to compare selections and review eligible replacements.</p></section>
+        </div>
+      </div>
+    </form>
   </section>
   <section id="demo" class="view" aria-labelledby="demo-title" hidden>
     <div class="view-head">
       <h2 id="demo-title">From bowling spells to a Playing XI</h2>
       <p>Follow an archived example, then change one bowler’s recent workload to see how the lineup responds.</p>
     </div>
+    <section class="panel demo-team-picker" aria-labelledby="demo-team-title">
+      <div><h3 id="demo-team-title">Try an IPL squad</h3><p class="meta">Open a preloaded squad in the selection workspace.</p></div>
+      <div id="demo-teams" class="team-options"></div>
+    </section>
     <p id="demo-context" class="demo-context" hidden></p>
     <p id="demo-status" class="status" role="status"></p>
     <button id="demo-retry" type="button" hidden>Retry demo</button>
@@ -129,5 +155,10 @@
     </div>
   </section>
 </main>
-<footer class="shell footer">Match data adapted from <a href="https://cricsheet.org/">Cricsheet</a> under its <a href="https://cricsheet.org/licensing/">attribution licenses</a>. Workload flags describe recorded match exposure.</footer>
+<footer class="shell footer">
+  Match data from <a href="https://cricsheet.org/">Cricsheet</a>. Workload flags describe recorded match exposure.
+  <details id="photo-credits" hidden><summary>Player photo credits</summary><ul id="photo-credits-list"></ul></details>
+</footer>
+</div>
+</div>
 </body></html>

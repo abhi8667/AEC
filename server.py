@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
-from analytics import Analytics, QUOTAS
+from analytics import Analytics, QUOTAS, roster_profiles
 
 ROOT = Path(__file__).parent
 STATIC = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
@@ -60,6 +60,12 @@ def make_app(engine):
     min_date = date.fromisoformat(data["cutoff"])
     max_date = date.fromisoformat(engine.matches[-1]["date"]) + timedelta(days=1)
     competitions = sorted({m["competition"] for m in engine.matches})
+    squads_file = ROOT / "data/squads.json"
+    photos_file = ROOT / "data/portraits.json"
+    squads = json.loads(squads_file.read_text()) if squads_file.exists() else []
+    photos = json.loads(photos_file.read_text()) if photos_file.exists() else {}
+    static = STATIC | {f"/assets/players/{player_id}.webp": (f"assets/players/{player_id}.webp", "image/webp")
+                       for player_id in photos if player_id in engine.players}
 
     @lru_cache(maxsize=1)
     def demo_context():
@@ -113,8 +119,8 @@ def make_app(engine):
             return [body]
 
         try:
-            if method == "GET" and path in STATIC:
-                filename, mime = STATIC[path]
+            if method == "GET" and path in static:
+                filename, mime = static[path]
                 return reply((ROOT / "web" / filename).read_bytes(), mime=mime)
             if method == "GET" and path == "/api/config":
                 buffer = io.StringIO()
@@ -124,7 +130,7 @@ def make_app(engine):
                 return reply(dict(date=data["demo"]["date"], competition=data["demo"]["competition"],
                                   minDate=str(min_date), maxDate=str(max_date), competitions=competitions,
                                   quotas=QUOTAS, roster=buffer.getvalue(), matches=len(engine.matches),
-                                  players=len(engine.players), provenance=data["provenance"]))
+                                  players=len(engine.players), provenance=data["provenance"], squads=squads, portraits=photos))
             if method == "GET" and path == "/api/demo":
                 raw = get("attempts")
                 if raw is not None and not (raw.isascii() and raw.isdecimal() and len(raw) <= 4):
@@ -148,7 +154,7 @@ def make_app(engine):
                 days = [day - timedelta(days=i) for i in reversed(range(28))]
                 return reply(dict(name=engine.players[player_id], current=engine.workload(player_id, day),
                                   history=[dict(date=str(d), **engine.workload(player_id, d)) for d in days]))
-            if method == "POST" and path == "/api/lineups":
+            if method == "POST" and path in ("/api/roster", "/api/lineups"):
                 size = int(env.get("CONTENT_LENGTH") or 0)
                 if not 1 <= size <= 64_000:
                     return reply({"error": "Submit a JSON request under 64 KB."}, "413 Payload Too Large")
@@ -156,11 +162,14 @@ def make_app(engine):
                 if not isinstance(payload, dict):
                     raise ValueError("Expected a JSON object.")
                 day = check_date(payload.get("date"))
+                roster = read_roster(payload.get("roster"), engine)
+                if path == "/api/roster":
+                    return reply(roster_profiles(engine, day, roster))
                 quotas = payload.get("quotas")
                 if (not isinstance(quotas, dict) or set(quotas) != set(QUOTAS)
                         or any(type(v) is not int or not 0 <= v <= 11 for v in quotas.values())):
                     raise ValueError("Each quota must be an integer from 0 to 11.")
-                return reply(build_lineups(engine, day, read_roster(payload.get("roster"), engine), quotas))
+                return reply(build_lineups(engine, day, roster, quotas))
         except (ValueError, csv.Error) as error:
             return reply({"error": str(error)}, "400 Bad Request")
         return reply({"error": "Route unavailable."}, "404 Not Found")

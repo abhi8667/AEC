@@ -161,13 +161,11 @@ def solve(candidates, quotas, aware):
     return states[goal][1] if goal in states else None
 
 
-def build_lineups(engine, selection_date, roster, quotas, *, recent_attempt_overrides=None):
+def roster_profiles(engine, selection_date, roster, *, recent_attempt_overrides=None):
     profiles = engine.profiles(selection_date)
     overrides = recent_attempt_overrides or {}
     candidates = []
     for row in roster:
-        if not row["available"]:
-            continue
         player_id = row["id"]
         profile = profiles.get(player_id, {"name": engine.players[player_id], "score": 0, "roles": []})
         roles = profile["roles"]
@@ -175,6 +173,12 @@ def build_lineups(engine, selection_date, roster, quotas, *, recent_attempt_over
                          finisher="Finisher" in roles, death=row["bowler"] and "Death bowler" in roles,
                          workload=engine.workload(player_id, selection_date, recent_attempts=overrides.get(player_id)))
         candidates.append(candidate)
+    return candidates
+
+
+def build_lineups(engine, selection_date, roster, quotas, *, recent_attempt_overrides=None):
+    candidates = roster_profiles(engine, selection_date, [row for row in roster if row["available"]],
+                                 recent_attempt_overrides=recent_attempt_overrides)
     by_id = {p["id"]: p for p in candidates}
 
     def result(aware):
