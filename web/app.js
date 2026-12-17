@@ -6,6 +6,7 @@ const roles = ["Anchor", "Powerplay aggressor", "Finisher", "Powerplay bowler", 
 const colors = ["#258057", "#466bb4", "#a85488", "#007e88", "#9b6722", "#894aa8"];
 const pageSize = 10;
 let config, profiles = [], directory = [], page = 0, focused, workloadPlayer, profileRequest = 0, workloadRequest = 0, lineupRequest = 0;
+const demo = { step: 0, result: null, request: 0, timer: null, attempts: null, loading: false };
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -61,15 +62,17 @@ function metrics(entries) {
   return list;
 }
 function showView() {
-  const views = ["explorer", "workload", "builder"];
+  const views = ["explorer", "workload", "builder", "demo"];
   const selected = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "explorer";
   $("overview").hidden = selected !== "explorer";
+  $("selection-date-control").hidden = selected === "demo";
   for (const view of views) {
     $(view).hidden = view !== selected;
     const link = document.querySelector('nav a[href="#' + view + '"]');
     if (view === selected) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  if (selected === "demo" && !demo.result && !demo.loading) requestDemo();
   status("");
 }
 async function loadProfiles() {
@@ -231,6 +234,140 @@ function workloadTrend(history) {
   return section;
 }
 
+const demoSteps = ["demo-role", "demo-workload", "demo-lineups"];
+
+function showDemoStep(step, focus = true) {
+  demo.step = step;
+  demoSteps.forEach((id, index) => { $(id).hidden = index !== step; });
+  document.querySelectorAll("[data-step]").forEach((button, index) => {
+    if (index === step) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  $("demo-back").disabled = step === 0;
+  $("demo-next").hidden = step === demoSteps.length - 1;
+  if (step < demoSteps.length - 1) {
+    $("demo-next").textContent = ["Next: change the workload", "Next: compare the XIs"][step];
+  }
+  if (focus) {
+    $(demoSteps[step] + "-title").focus({ preventScroll: true });
+    $("demo").scrollIntoView({ block: "start" });
+  }
+}
+
+function demoRole({ player }) {
+  const total = player.phases.reduce((sum, phase) => sum + phase.legal, 0);
+  const phases = player.phases.map(({ phase, legal, economy, bowlConsistency }) =>
+    [phase, legal, total ? fmt(100 * legal / total, 1) + "%" : "—", fmt(economy, 1), fmt(bowlConsistency, 1)]);
+  const heading = el("div", undefined, "demo-player");
+  heading.append(el("strong", player.name), ...player.roles.map(pill));
+  $("demo-role-evidence").replaceChildren(heading,
+    table(["Phase", "Legal balls", "Share of bowling", "Economy", "Economy SD"], phases),
+    el("p", "The role reflects similarity across all three phases. Economy SD measures how much economy varied between matches.", "meta"));
+}
+
+function demoWorkload({ observed, workload }) {
+  const prior = observed.chronic * 4 - observed.acute;
+  const meter = el("div", undefined, "demo-meter");
+  const limit = Math.max(2.5, workload.ratio ?? 0);
+  meter.style.setProperty("--low", (80 / limit) + "%");
+  meter.style.setProperty("--green", (130 / limit) + "%");
+  meter.style.setProperty("--amber", (150 / limit) + "%");
+  meter.setAttribute("aria-hidden", "true");
+  if (workload.ratio != null) {
+    const marker = el("span");
+    marker.style.left = (100 * workload.ratio / limit) + "%";
+    meter.append(marker);
+  }
+  $("demo-inline-band").replaceChildren(pill(workload.band));
+  $("demo-load-evidence").replaceChildren(metrics([
+    ["Earlier 21 days", prior + " attempts"],
+    ["28-day weekly average", fmt(workload.chronic)],
+    ["Bowling ACWR", fmt(workload.ratio, 3)]
+  ]), meter,
+  el("p", `Weekly average = (${prior} + ${workload.acute}) ÷ 4 = ${fmt(workload.chronic)}. ` +
+    (workload.ratio == null ? workload.reason + "." : `ACWR = ${workload.acute} ÷ ${fmt(workload.chronic)} ≈ ${fmt(workload.ratio, 3)}.`),
+  "demo-math"));
+}
+
+function demoLineups({ lineups, player, observed, workload }) {
+  const { performanceOnly: baseline, workloadAware: aware, quotas } = lineups;
+  const targets = Object.entries(quotas).map(([key, count]) => `${qLabels[key]} ${count}`).join(" · ");
+  const scenario = observed.acute === workload.acute ? "Recorded workload" : "Simulated workload";
+  const wrap = $("demo-xi-evidence");
+  const intro = el("p", `${scenario} · ${player.name} · ${workload.acute} attempts · ${workload.band}`, "demo-context");
+  if (baseline.infeasible || aware.infeasible) {
+    wrap.replaceChildren(intro, el("p", "At least one policy cannot meet the tactical quotas for this scenario."));
+    return;
+  }
+  const changed = baseline.players.filter(candidate => !aware.players.some(other => other.id === candidate.id));
+  const added = aware.players.filter(candidate => !baseline.players.some(other => other.id === candidate.id));
+  const decision = changed.length
+    ? `The workload-aware XI brings in ${added.map(p => p.name).join(", ")} in place of ${changed.map(p => p.name).join(", ")}.`
+    : "With this workload, both policies select the same eleven players.";
+  const cells = (candidate) => {
+    const entry = el("div", undefined, "demo-xi-player");
+    entry.append(el(candidate.id === player.id ? "strong" : "span", candidate.name), pill(candidate.workload.band));
+    return entry;
+  };
+  const roster = el("details");
+  roster.append(el("summary", "Show both full lineups"),
+    table(["Performance-only XI", "Workload-aware XI"], baseline.players.map((candidate, index) =>
+      [cells(candidate), cells(aware.players[index])])));
+  wrap.replaceChildren(intro, el("p", decision),
+    table(["", "Performance-only", "Workload-aware"], [
+      ["Mean performance score", fmt(baseline.meanScore), fmt(aware.meanScore)],
+      ["Red flags selected", baseline.red, aware.red]
+    ]), el("p", "Minimums · " + targets, "meta"), roster);
+}
+
+async function requestDemo(attempts = null, request = ++demo.request) {
+  demo.loading = true;
+  $("demo-content").setAttribute("aria-busy", "true");
+  $("demo-status").textContent = demo.result ? "Updating the simulation…" : "Loading the example…";
+  $("demo-retry").hidden = true;
+  try {
+    const result = await api("/api/demo" + (attempts == null ? "" : "?attempts=" + attempts));
+    if (request !== demo.request) return;
+    if (!demo.result) {
+      $("demo-context").textContent = `${result.competition} · ${result.date} · ${result.poolSize}-player example roster`;
+      $("demo-context").hidden = false;
+      $("demo-attempts").max = result.maxAttempts;
+      demoRole(result);
+      $("demo-content").hidden = false;
+    }
+    demo.result = result;
+    $("demo-attempts").value = result.workload.acute;
+    $("demo-attempt-count").textContent = result.workload.acute;
+    demoWorkload(result);
+    demoLineups(result);
+    $("demo-status").textContent = "";
+  } catch (error) {
+    if (request !== demo.request) return;
+    $("demo-status").textContent = error.message;
+    $("demo-retry").hidden = false;
+  } finally {
+    if (request === demo.request) {
+      demo.loading = false;
+      $("demo-content").removeAttribute("aria-busy");
+    }
+  }
+}
+
+function changeDemoAttempts(attempts) {
+  demo.attempts = attempts;
+  $("demo-attempts").value = attempts;
+  $("demo-attempt-count").textContent = attempts;
+  $("demo-next").disabled = true;
+  $("demo-content").setAttribute("aria-busy", "true");
+  $("demo-status").textContent = "Updating the simulation…";
+  clearTimeout(demo.timer);
+  const request = ++demo.request;
+  demo.timer = setTimeout(async () => {
+    await requestDemo(attempts, request);
+    if (request === demo.request) $("demo-next").disabled = demo.result?.workload.acute !== attempts;
+  }, 150);
+}
+
 function enableHeroTilt() {
   const art = document.querySelector(".hero-art");
   const tilt = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
@@ -373,5 +510,17 @@ $("lookup").addEventListener("submit", event => {
   else $("work-result").replaceChildren(el("p", "Choose a listed player or enter their exact registry ID.", "error"));
 });
 $("lineup-form").addEventListener("submit", calculate);
+document.querySelectorAll("[data-step]").forEach(button => {
+  button.addEventListener("click", () => showDemoStep(Number(button.dataset.step)));
+});
+$("demo-back").addEventListener("click", () => showDemoStep(demo.step - 1));
+$("demo-next").addEventListener("click", () => showDemoStep(demo.step + 1));
+$("demo-attempts").addEventListener("input", event => changeDemoAttempts(event.target.valueAsNumber));
+$("demo-reset").addEventListener("click", () => changeDemoAttempts(demo.result.observed.acute));
+$("demo-lighter").addEventListener("click", () => changeDemoAttempts(Math.round(demo.result.observed.acute / 4)));
+$("demo-retry").addEventListener("click", () => {
+  if (demo.result) changeDemoAttempts(demo.attempts);
+  else requestDemo();
+});
 enableHeroTilt();
 init();

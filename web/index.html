@@ -10,8 +10,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="shell toolbar">
   <a class="brand" href="#overview"><span class="mark" aria-hidden="true"></span>Cricklytics</a>
-  <nav aria-label="Main"><a href="#explorer">Archetypes</a><a href="#workload">Workload</a><a href="#builder">XI Builder</a></nav>
-  <label class="date-label">Selection date <input id="date" type="date" required></label>
+  <nav aria-label="Main"><a href="#explorer">Archetypes</a><a href="#workload">Workload</a><a href="#builder">XI Builder</a><a href="#demo">Guided demo</a></nav>
+  <label id="selection-date-control" class="date-label">Selection date <input id="date" type="date" required></label>
 </div></header>
 <main id="main" class="shell">
   <div id="overview">
@@ -20,7 +20,10 @@
         <p class="eyebrow"><span aria-hidden="true"></span>T20 SELECTION LAB</p>
         <h1 id="hero-title">Build a<br><em>balanced XI.</em></h1>
         <p class="intro">Find the right player roles, track recent bowling workload, and select an XI that meets your tactical quotas.</p>
-        <a class="button primary" href="#builder">Build a lineup</a>
+        <div class="hero-actions">
+          <a class="button primary" href="#demo">Try the guided demo</a>
+          <a class="button secondary" href="#builder">Build a lineup</a>
+        </div>
         <dl class="dataset">
           <div><dt>Archived matches</dt><dd id="matches">—</dd></div>
           <div><dt>Players</dt><dd id="player-total">—</dd></div>
@@ -74,6 +77,56 @@
       <fieldset><legend>Minimum tactical coverage</legend><div class="quota-grid" id="quotas"></div></fieldset>
       <button type="submit" class="primary" id="calculate">Generate lineups</button>
     </form><div class="panel" id="lineup-result" aria-live="polite"><h3>Lineup comparison</h3><p>Generate lineups to see selections, coverage, and eligible swaps.</p></div></div>
+  </section>
+  <section id="demo" class="view" aria-labelledby="demo-title" hidden>
+    <div class="view-head">
+      <h2 id="demo-title">From bowling spells to a Playing XI</h2>
+      <p>Follow an archived example, then change one bowler’s recent workload to see how the lineup responds.</p>
+    </div>
+    <p id="demo-context" class="demo-context" hidden></p>
+    <p id="demo-status" class="status" role="status"></p>
+    <button id="demo-retry" type="button" hidden>Retry demo</button>
+    <div id="demo-content" hidden>
+      <ol class="demo-stages" aria-label="Walkthrough steps">
+        <li><button type="button" data-step="0" aria-controls="demo-role" aria-current="step">1. Read the role</button></li>
+        <li><button type="button" data-step="1" aria-controls="demo-workload">2. Change the workload</button></li>
+        <li><button type="button" data-step="2" aria-controls="demo-lineups">3. Compare the XIs</button></li>
+      </ol>
+      <section id="demo-role" class="panel demo-stage" aria-labelledby="demo-role-title">
+        <h3 id="demo-role-title" tabindex="-1">Read the player’s role</h3>
+        <p>K-means groups players using phase-specific statistics. The five nearest reference profiles vote on the player’s role.</p>
+        <div id="demo-role-evidence"></div>
+      </section>
+      <section id="demo-workload" class="panel demo-stage" aria-labelledby="demo-workload-title" hidden>
+        <h3 id="demo-workload-title" tabindex="-1">Simulate a lighter or busier week</h3>
+        <p>Change the last seven days of bowling attempts. The previous 21 days stay fixed and the 28-day weekly average updates because it includes the recent week.</p>
+        <div class="demo-slider">
+          <label for="demo-attempts">Bowling attempts in the last seven days</label>
+          <div class="demo-slider-value">
+            <output for="demo-attempts" id="demo-attempt-count"></output>
+            <span id="demo-inline-band" aria-live="polite"></span>
+          </div>
+          <input id="demo-attempts" type="range" min="0" step="1">
+          <div class="demo-presets">
+            <button id="demo-lighter" type="button">Try a lighter week</button>
+            <button id="demo-reset" type="button">Reset to recorded workload</button>
+          </div>
+        </div>
+        <div id="demo-load-evidence"></div>
+        <p class="meta">Green covers 0.80–1.30. Amber runs above 1.30 through 1.50. Red starts above 1.50.</p>
+        <p class="meta">The flags describe bowling exposure. The slider changes a hypothetical count within this demo.</p>
+      </section>
+      <section id="demo-lineups" class="panel demo-stage" aria-labelledby="demo-lineups-title" hidden>
+        <h3 id="demo-lineups-title" tabindex="-1">See who makes the XI</h3>
+        <p>Both policies fill the same tactical roles. The workload-aware XI excludes red-flagged players and penalizes amber or unknown bowling workloads.</p>
+        <div id="demo-xi-evidence"></div>
+        <a class="button" href="#builder">Open the XI Builder</a>
+      </section>
+      <div class="demo-navigation">
+        <button id="demo-back" type="button">Back</button>
+        <button id="demo-next" type="button" class="primary">Next: change the workload</button>
+      </div>
+    </div>
   </section>
 </main>
 <footer class="shell footer">Match data adapted from <a href="https://cricsheet.org/">Cricsheet</a> under its <a href="https://cricsheet.org/licensing/">attribution licenses</a>. Workload flags describe recorded match exposure.</footer>

@@ -7,6 +7,7 @@ Cricklytics is a T20 selection website with a plain HTML, CSS, and JavaScript fr
 - **Archetype Explorer** uses phase statistics from the powerplay, middle overs, and death overs. Separate batting and bowling K-means models supply the role labels, and a five-nearest-neighbor vote assigns profiles to those roles.
 - **Workload Monitor** compares the previous seven days of bowling attempts with the weekly average over the previous 28 days. The traffic-light bands and daily trend describe recorded match exposure. Unknown values indicate inadequate archive coverage or a sparse baseline.
 - **Playing XI Builder** compares a performance-only lineup with a workload-aware lineup under the same tactical quotas. It shows eligible swaps and exports the comparison as JSON.
+- **Guided demo** follows a bowler through the example roster. Change the bowler's seven-day attempts to see the overlapping 28-day baseline and workload flag recalculate, then compare both XIs for that scenario. The hypothetical counts stay in the demo.
 
 The original presentation used a simulated prototype to illustrate this workflow. The website uses the bundled IPL and Syed Mushtaq Ali Trophy archives and keeps the measured evaluation in `data/evaluation.json`.
 
@@ -20,7 +21,9 @@ Use Python 3.10 or newer. From this directory, run:
 python3 server.py
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The included snapshot supplies 591 matches and the example roster. On the XI Builder, generate lineups to compare the two policies. The selection date applies across all views. Use the Archetype Explorer to look up the registry IDs needed to create a custom roster. The site runs without installing Python or JavaScript packages.
+Open [http://localhost:8000](http://localhost:8000). The included snapshot supplies 591 matches and the example roster. On the XI Builder, generate lineups to compare the two policies. Use the Archetype Explorer to look up the registry IDs needed to create a custom roster. The site runs without installing Python or JavaScript packages.
+
+Open the guided demo at [http://localhost:8000/#demo](http://localhost:8000/#demo). It uses the fixed archive date from the example roster. The regular explorer, monitor, and XI Builder continue to use the date picker.
 
 `data/example-roster.csv` is the example roster used in the browser. The CSV requires these columns:
 

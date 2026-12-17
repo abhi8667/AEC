@@ -89,6 +89,34 @@ class CricklyticsTests(unittest.TestCase):
                          "CSV header must contain id, available, keeper, opener, bowler.")
         self.assertEqual(response[-1], "400 Bad Request")
 
+    def test_guided_demo_updates_overlapping_baseline_and_reruns_selection(self):
+        engine = load_engine()
+        app = make_app(engine)
+
+        def scenario(query=""):
+            response = []
+            parts = app(dict(REQUEST_METHOD="GET", PATH_INFO="/api/demo", QUERY_STRING=query),
+                        lambda status, headers: response.append(status))
+            return response[0], json.loads(b"".join(parts))
+
+        self.assertEqual(scenario("attempts=12.5")[0], "400 Bad Request")
+        self.assertEqual(scenario("attempts=9999")[0], "400 Bad Request")
+        status, recorded = scenario()
+        self.assertEqual(status, "200 OK")
+        player_id = recorded["player"]["id"]
+        self.assertEqual(recorded["workload"]["band"], "Red")
+        self.assertNotIn(player_id, [p["id"] for p in recorded["lineups"]["workloadAware"]["players"]])
+        status, lighter = scenario("attempts=12")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(lighter["observed"], recorded["workload"])
+        self.assertEqual(lighter["workload"]["chronic"], 9.25)
+        self.assertAlmostEqual(lighter["workload"]["ratio"], 12 / 9.25)
+        self.assertEqual(lighter["workload"]["band"], "Green")
+        for policy in ("performanceOnly", "workloadAware"):
+            self.assertEqual(len(lighter["lineups"][policy]["players"]), 11)
+        self.assertIn(player_id, [p["id"] for p in lighter["lineups"]["workloadAware"]["players"]])
+        self.assertEqual(scenario()[1], recorded)
+
 
 if __name__ == "__main__":
     unittest.main()

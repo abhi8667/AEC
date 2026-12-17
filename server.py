@@ -4,6 +4,7 @@ import csv
 import io
 import json
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
@@ -60,6 +61,34 @@ def make_app(engine):
     max_date = date.fromisoformat(engine.matches[-1]["date"]) + timedelta(days=1)
     competitions = sorted({m["competition"] for m in engine.matches})
 
+    @lru_cache(maxsize=1)
+    def demo_context():
+        demo = data["demo"]
+        day = date.fromisoformat(demo["date"])
+        original = build_lineups(engine, day, demo["roster"], QUOTAS)
+        bowlers = [p for p in original["performanceOnly"]["players"]
+                   if p["bowler"] and p["workload"]["ratio"] is not None]
+        if not bowlers:
+            raise ValueError("This archive has no example bowler with an observed workload ratio.")
+        player = max(bowlers, key=lambda p: p["workload"]["ratio"])
+        return demo, day, original, player
+
+    @lru_cache(maxsize=32)
+    def demo_scenario(attempts):
+        demo, day, original, player = demo_context()
+        observed = player["workload"]
+        maximum = max(120, observed["acute"])
+        attempts = observed["acute"] if attempts is None else attempts
+        if not 0 <= attempts <= maximum:
+            raise ValueError(f"Enter between 0 and {maximum} bowling attempts.")
+        changed = attempts != observed["acute"]
+        lineups = (build_lineups(engine, day, demo["roster"], QUOTAS,
+                                 recent_attempt_overrides={player["id"]: attempts}) if changed else original)
+        workload = engine.workload(player["id"], day, recent_attempts=attempts) if changed else observed
+        return dict(date=demo["date"], competition=demo["competition"], poolSize=len(demo["roster"]),
+                    player={name: player[name] for name in ("id", "name", "roles", "phases")},
+                    observed=observed, workload=workload, maxAttempts=maximum, lineups=lineups)
+
     def check_date(raw):
         if not isinstance(raw, str):
             raise ValueError("Choose a selection date.")
@@ -96,6 +125,11 @@ def make_app(engine):
                                   minDate=str(min_date), maxDate=str(max_date), competitions=competitions,
                                   quotas=QUOTAS, roster=buffer.getvalue(), matches=len(engine.matches),
                                   players=len(engine.players), provenance=data["provenance"]))
+            if method == "GET" and path == "/api/demo":
+                raw = get("attempts")
+                if raw is not None and not (raw.isascii() and raw.isdecimal() and len(raw) <= 4):
+                    raise ValueError("Enter a whole number of bowling attempts.")
+                return reply(demo_scenario(None if raw is None else int(raw)))
             if method == "GET" and path == "/api/archetypes":
                 day = check_date(get("date"))
                 league = get("competition", "All")

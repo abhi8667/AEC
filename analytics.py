@@ -38,7 +38,7 @@ class Analytics:
             for player_id, row in match["players"].items():
                 self.history[player_id].append((day, match["competition"], row))
 
-    def workload(self, player_id, selection_date, *, uncoupled=False, baseline_floor=None):
+    def workload(self, player_id, selection_date, *, uncoupled=False, baseline_floor=None, recent_attempts=None):
         acute = selection_date - timedelta(days=7)
         chronic_end = acute if uncoupled else selection_date
         start = chronic_end - timedelta(days=28)
@@ -47,6 +47,10 @@ class Analytics:
                           for first, last in self.coverage) for i in range((selection_date - start).days))
         a = sum(row[2] for day, row in observed if day >= acute)
         c = sum(row[2] for day, row in observed if day < chronic_end) / 4
+        if recent_attempts is not None:
+            if not uncoupled:
+                c += (recent_attempts - a) / 4
+            a = recent_attempts
         am = sum(row[3] for day, row in observed if day >= acute)
         cm = sum(row[3] for day, row in observed if day < chronic_end) / 4
         denominator = max(c, baseline_floor) if baseline_floor is not None else c
@@ -157,8 +161,9 @@ def solve(candidates, quotas, aware):
     return states[goal][1] if goal in states else None
 
 
-def build_lineups(engine, selection_date, roster, quotas):
+def build_lineups(engine, selection_date, roster, quotas, *, recent_attempt_overrides=None):
     profiles = engine.profiles(selection_date)
+    overrides = recent_attempt_overrides or {}
     candidates = []
     for row in roster:
         if not row["available"]:
@@ -168,7 +173,7 @@ def build_lineups(engine, selection_date, roster, quotas):
         roles = profile["roles"]
         candidate = dict(row, name=profile["name"], score=profile["score"], roles=roles, phases=profile.get("phases", []),
                          finisher="Finisher" in roles, death=row["bowler"] and "Death bowler" in roles,
-                         workload=engine.workload(player_id, selection_date))
+                         workload=engine.workload(player_id, selection_date, recent_attempts=overrides.get(player_id)))
         candidates.append(candidate)
     by_id = {p["id"]: p for p in candidates}
 
